@@ -25,7 +25,6 @@ if os.path.exists('/home/JackrabbitDLM/DLMLocker.py'):
         import DLMLocker as DLM
         fw1=DLM.Locker("LockerTest",Timeout=10,Retry=0)
         if fw1.IsDLM():
-            print("Using JackrabbitDLM")
             JRDLM=True
     except:
         pass

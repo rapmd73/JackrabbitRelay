@@ -1,4 +1,9 @@
-**Code of Conduct for Software Development**
+**Code of Conduct for Software Development
+
+Scope: This Code applies everywhere equally: issues, pull requests, commit messages,
+project discussions, chat channels, mailing lists, wikis, releases, and any other
+project-related communication. The rules below are absolute and enforced across
+all project spaces.
 
 To maintain a productive and effective software development environment, all
 participants are expected to adhere to the following principles and guidelines. These
@@ -48,14 +53,12 @@ effective teamwork. Participants should ensure that discussions and efforts are
 directed toward shared goals, cultivating a unified vision. This alignment not only
 enhances team focus but also streamlines decision-making processes, leading to
 efficient progress. Political discussions are not permitted; attempts to introduce
-politics are counterproductive and may result in permanent bans. Political discussions
-are not permitted; attempts to introduce politics are counterproductive and may result
-in permanent bans.
+politics are counterproductive and may result in a ban at the maintainer's discretion.
 
-8. **Prohibited Actions**: Certain behaviors, including harassment, vandalism, or any
-actions deemed harmful, are strictly prohibited and will result in disciplinary
-measures. Establishing clear boundaries regarding acceptable conduct is essential to
-maintain a safe and respectful environment for all participants.
+8. **Prohibited Actions**: Certain behaviors are strictly prohibited and will result
+in disciplinary measures. Examples include: targeted harassment, threats, hate speech
+or slurs, doxxing, sharing private or sensitive data without consent, purposeful
+sabotage or vandalism of repositories, and repeated abusive messaging.
 
 9. **Constructive Feedback**: Feedback is a tool for improvement and should be framed
 in a way that encourages problem-solving. By focusing on constructive criticism,
@@ -83,8 +86,12 @@ among team members.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to
-the community leaders responsible for enforcement at rapmd73@gmail.com. All complaints
-will be reviewed and investigated promptly and fairly.
+the project maintainers at rapmd73@gmail.com. Reports will be reviewed promptly and
+handled confidentially to the extent practical. Maintainers may remove content, warn,
+or ban accounts at their discretion. The project owner (rapmd73) is the final authority
+on enforcement decisions. If you wish to remain anonymous when reporting, state that in
+your report and maintainers will attempt to honor the request.
 
-All community leaders are obligated to respect the privacy and security of the
-reporter of any incident.
+For faster handling, include the following in any report: who was involved, when it
+occurred, links to offending content (issue/PR/commit/chat link), and any relevant
+screenshots or logs.

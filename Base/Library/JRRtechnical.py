@@ -31,16 +31,16 @@ matplotlib.use('Agg')
 class TechnicalAnalysis:
     def __init__(self, exchange, account, asset, timeframe, count=5000,length=16,precision=8):
         self.Version='0.0.0.0.1120'
-        self.exchange = exchange
-        self.account = account
-        self.asset = asset
-        self.tf = timeframe
+        self.exchange=exchange
+        self.account=account
+        self.asset=asset
+        self.tf=timeframe
         self.logname=f"{sys.argv[0]}.{self.exchange}.{self.account}.{self.asset.replace('/','')}.{self.tf}.log"
-        self.count = count+1
+        self.count=count+1
         self.length=length
         self.precision=precision
         self.Duplicate=False    # duplicate row received
-        self.relay = JRR.JackrabbitRelay(exchange=self.exchange,account=self.account)
+        self.relay=JRR.JackrabbitRelay(exchange=self.exchange,account=self.account)
         if self.tf=='MAX':
             self.tf=self.relay.Timeframes[-1]
         elif self.tf=='MIN':
@@ -48,7 +48,7 @@ class TechnicalAnalysis:
         self.fig,self.ax=plt.subplots(figsize=(19.2, 10.8), dpi=100) # 1920x1080
         self.ImageNumber=0
         self.labels=[]
-        self.window = []
+        self.window=[]
 
     # Conver timestamp to a readable date
 
@@ -204,92 +204,92 @@ class TechnicalAnalysis:
 
         # Normalize incoming labels into a list
         if labels is None:
-            seq = []
+            seq=[]
         elif isinstance(labels, str):
-            seq = [labels]
+            seq=[labels]
         else:
             try:
-                seq = list(labels)
+                seq=list(labels)
             except TypeError:
-                seq = [labels]
+                seq=[labels]
 
         # Prepare default sources: explicit list (default_seq) or string template/prefix (default_fmt)
-        default_seq = []
-        default_fmt = None  # tuple ('template', fmt) or ('prefix', pref)
+        default_seq=[]
+        default_fmt=None  # tuple ('template', fmt) or ('prefix', pref)
 
         if default is None:
-            default_seq = []
+            default_seq=[]
         elif isinstance(default, str):
             if '{}' in default:
-                default_fmt = ('template', default)
+                default_fmt=('template', default)
             else:
-                default_fmt = ('prefix', default)
+                default_fmt=('prefix', default)
         else:
             # Try to treat default as an iterable of labels
             try:
-                default_seq = list(default)
+                default_seq=list(default)
             except TypeError:
-                default_seq = [default]
+                default_seq=[default]
 
         # Final length considers provided labels, requested count, and any explicit default sequence
-        L = max(len(seq), count, len(default_seq))
-        out = []
+        L=max(len(seq), count, len(default_seq))
+        out=[]
 
         for i in range(L):
-            val = None
+            val=None
 
             # 1) explicit label if present and non-empty
             if i < len(seq):
-                v = seq[i]
+                v=seq[i]
                 if isinstance(v, str):
-                    v = v.strip()
-                    if v != "":
-                        val = v
+                    v=v.strip()
+                    if v!="":
+                        val=v
                 elif v is not None:
-                    val = v
+                    val=v
 
             # 2) default sequence element (positional)
             if val is None and i < len(default_seq):
-                dv = default_seq[i]
+                dv=default_seq[i]
                 if isinstance(dv, str):
-                    dv = dv.strip()
-                    if dv != "":
-                        val = dv
+                    dv=dv.strip()
+                    if dv!="":
+                        val=dv
                 elif dv is not None:
-                    val = dv
+                    val=dv
 
             # 3) default string template/prefix (0-based)
             if val is None and default_fmt is not None:
-                kind, payload = default_fmt
+                kind, payload=default_fmt
                 try:
                     if kind == 'template':
-                        val = payload.format(i)
+                        val=payload.format(i)
                     else:  # prefix
-                        val = f"{payload}{i}"
+                        val=f"{payload}{i}"
                 except Exception:
-                    val = None
+                    val=None
 
             # 4) fallback placeholder (0-based)
             if val is None:
-                val = f"Label{i}"
+                val=f"Label{i}"
 
             out.append(val)
 
         # make labels unique by appending _1, _2, ... to duplicates
-        seen = {}
-        unique_out = []
+        seen={}
+        unique_out=[]
         for lbl in out:
             if lbl in seen:
                 seen[lbl] += 1
-                candidate = f"{lbl}{seen[lbl]}"
+                candidate=f"{lbl}{seen[lbl]}"
                 # avoid colliding with an existing candidate
                 while candidate in seen:
                     seen[lbl] += 1
-                    candidate = f"{lbl}{seen[lbl]}"
-                seen[candidate] = 0
+                    candidate=f"{lbl}{seen[lbl]}"
+                seen[candidate]=0
                 unique_out.append(candidate)
             else:
-                seen[lbl] = 0
+                seen[lbl]=0
                 unique_out.append(lbl)
 
         return unique_out
@@ -299,14 +299,14 @@ class TechnicalAnalysis:
     def SaveChart(self, length=0, store=None, visible=[], title=None, subtitle=None, trades=[], labels=[], writer=None):
         ChartName=None
         if store is not None:
-            ChartName = f"{store}/{self.ImageNumber:012d}.png"
+            ChartName=f"{store}/{self.ImageNumber:012d}.png"
             if not os.path.exists(ChartName):
                 os.makedirs(store, exist_ok=True)
 
         # 2. Window Slicing
-        end = len(self.window)
-        start = max(0, end - length)
-        ohlcv = self.window[start:end]
+        end=len(self.window)
+        start=max(0, end-length)
+        ohlcv=self.window[start:end]
         if not ohlcv or ohlcv[0][0] is None:
             return
 
@@ -329,18 +329,18 @@ class TechnicalAnalysis:
 
         # 4. Draw Candlesticks (Optimized using vlines)
         # Plotly Standard Colors
-        up_color = '#26a69a'
-        down_color = '#ef5350'
+        up_color='#26a69a'
+        down_color='#ef5350'
 
-        dt = []
-        indices = range(len(ohlcv))
+        dt=[]
+        indices=range(len(ohlcv))
         for i, row in enumerate(ohlcv):
             # Format X-axis timestamp
-            dstr = datetime.datetime.fromtimestamp(int(row[0]/1000), datetime.UTC).strftime('%Y-%m-%d %H:%M:%S')
+            dstr=datetime.datetime.fromtimestamp(int(row[0]/1000), datetime.UTC).strftime('%Y-%m-%d %H:%M:%S')
             dt.append(dstr)
             # Build candles
-            o, h, l, c = row[1], row[2], row[3], row[4]
-            color = up_color if c > o else down_color
+            o, h, l, c=row[1], row[2], row[3], row[4]
+            color=up_color if c>o else down_color
 
             # Wick
             self.ax.vlines(i, l, h, color=color, linewidth=1.5, zorder=1)
@@ -352,7 +352,7 @@ class TechnicalAnalysis:
         for i in range(5, len(visible)):
             if i < len(ohlcv[-1]) and visible[i]:
                 # Extract indicator column for the current slice
-                data = [r[i] for r in ohlcv]
+                data=[r[i] for r in ohlcv]
                 if labels!=[] and i<len(labels) and labels[i] is not None:
                     labelstr=f"{labels[i]}({i})"
                 else:
@@ -360,7 +360,7 @@ class TechnicalAnalysis:
                 self.ax.plot(indices, data, linewidth=1, label=labelstr, zorder=3)
 
         # 6. Open Trades (Blue Lines)
-        total_trades = len(trades)
+        total_trades=len(trades)
         for idx, entry_price in enumerate(trades):
             if entry_price is not None:
                 if idx>=total_trades-10:
@@ -378,20 +378,20 @@ class TechnicalAnalysis:
         self.ax.tick_params(axis='x', which='both', bottom=True, labelbottom=True, top=True, labeltop=True, labelcolor='black', labelsize=10, length=5)
 
         # Pick indices for X labels (e.g., 8 labels)
-        num_visible = len(dt)
-        nticks = 8
+        num_visible=len(dt)
+        nticks=8
         if num_visible >= 2:
-            tick_indices=[int(i * (num_visible-1) / (nticks-1)) for i in range(nticks)]
+            tick_indices=[int(i*(num_visible-1)/(nticks-1)) for i in range(nticks)]
             tick_labels=[dt[i] for i in tick_indices]
 
             self.ax.set_xticks(tick_indices)
             self.ax.set_xticklabels(tick_labels, fontsize=10, color='black', rotation=0, visible=True)
 
         # Ensure the x-axis limits are strictly pinned to the window size
-        self.ax.set_xlim(-0.5, num_visible - 0.5)
+        self.ax.set_xlim(-0.5, num_visible-0.5)
 
         # 8. Title and Formatting
-        title_str = title if title else f"Market Motion | Frame {self.ImageNumber}"
+        title_str=title if title else f"Market Motion | Frame {self.ImageNumber}"
         self.ax.set_title(title_str, fontsize=16, color='#333333', pad=20, fontweight='bold')
 
         if subtitle:
@@ -400,7 +400,7 @@ class TechnicalAnalysis:
             self.ax.text(0.5, 1.03, subtitle, transform=self.ax.transAxes, ha='center', va='bottom', fontsize=11, color='#666666', fontweight='normal')
 
         # 9. Draw the Legend
-        handles, labels = self.ax.get_legend_handles_labels()
+        handles, labels=self.ax.get_legend_handles_labels()
         if labels:
             # Replicating Plotly's clean, floating legend
             self.ax.legend(
@@ -514,15 +514,15 @@ class TechnicalAnalysis:
             if live:
                 self.window.append([None, None, None, None, None, None])
             # Enforce fixed window size
-            if len(self.window) > self.count:
-                self.window = self.window[-self.count:]
+            if len(self.window)>self.count:
+                self.window=self.window[-self.count:]
             return self.window
 
         if live:
             # Replace the last candle with the first fetched slice
                 if self.window and len(self.window)>0:
                     if ohlcv[0][0]>self.window[-1][0]:
-                        self.window[-1] = list(ohlcv[0])
+                        self.window[-1]=list(ohlcv[0])
                 else:
                     self.Rolling(ohlcv[0])
 
@@ -567,7 +567,7 @@ class TechnicalAnalysis:
 
     def GetOHLCV(self):
         try:
-            count = self.count+1 if self.count<5000 else 5000
+            count=self.count+1 if self.count<5000 else 5000
             ohlcv=self.relay.GetOHLCV(symbol=self.asset,timeframe=self.tf, limit=count)
         except Exception as err:
             print(err)
@@ -593,20 +593,20 @@ class TechnicalAnalysis:
             dict: New ticker with keys 'Bid', 'Ask', 'Spread'.
         """
         # Extract previous values
-        prev_ask = float(previous_ticker.get('Ask', 1.0))
-        prev_spread = abs(previous_ticker.get('Spread', 0.0001))
+        prev_ask=float(previous_ticker.get('Ask', 1.0))
+        prev_spread=abs(previous_ticker.get('Spread', 0.0001))
 
         # Random movement up or down within deviation
-        direction = random.choice([-1, 1])
-        change = random.uniform(0, deviation) * direction
-        new_ask = prev_ask + change
+        direction=random.choice([-1, 1])
+        change=random.uniform(0, deviation)*direction
+        new_ask=prev_ask+change
 
         # Slight randomization of spread (within 10% of previous)
-        spread_change = random.uniform(-prev_spread * 0.1, prev_spread * 0.1)
-        new_spread = max(0.00001, prev_spread + spread_change)
+        spread_change=random.uniform(-prev_spread*0.1, prev_spread*0.1)
+        new_spread=max(0.00001, prev_spread+spread_change)
 
-        # OANDA relationship: Bid = Ask - Spread
-        new_bid = new_ask - new_spread
+        # OANDA relationship: Bid=Ask-Spread
+        new_bid=new_ask-new_spread
 
         ticker={}
         ticker['DateTime']=datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')
@@ -630,23 +630,23 @@ class TechnicalAnalysis:
 
         Returns:
             list: [epoch, open, high, low, close, volume]
-                  epoch = start timestamp of bar
-                  volume = abs(close - open) * duration
+                  epoch=start timestamp of bar
+                  volume=abs(close-open)*duration
         """
         # Convert total duration to seconds
-        duration = days*86400 + hours*3600 + minutes*60 + seconds
+        duration=days*86400+hours*3600+minutes*60+seconds
         if duration <= 0:
             return []
 
         # Initialize OHLCV
         o=h=l=c=v=None
 
-        start_time = time.time()
-        epoch = int(start_time)
+        start_time=time.time()
+        epoch=int(start_time)
         previous_ticker=None
 
         count=0
-        while (time.time() - start_time) < duration:
+        while (time.time()-start_time) < duration:
             if synthetic and previous_ticker:
                 ticker=self.GetSyntheticTicker(previous_ticker)
             else:
@@ -658,15 +658,15 @@ class TechnicalAnalysis:
             if o is None:
                 o=h=l=c=price
             else:
-                h = max(h, price)
-                l = min(l, price)
-                c = price
+                h=max(h, price)
+                l=min(l, price)
+                c=price
 
             time.sleep(0.1)  # Prevent hammering Relay
             count+=1
 
         # Volume definition per your spec
-        v=abs(c - o)*duration*count
+        v=abs(c-o)*duration*count
 
         return [epoch, o, h, l, c, v]
 
@@ -674,7 +674,7 @@ class TechnicalAnalysis:
     ## Technical Indicators
     ##
 
-    # CandleCounter - keeps track of an event for X candles after it occurs.
+    # CandleCounter-keeps track of an event for X candles after it occurs.
     # This can be used to hold a signal for X candles, ie a crossing.
 
     def CandleCounter(self, idx, target_value, reset_count,labels=None):
@@ -686,31 +686,31 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        last_row = self.LastRow()
+        last_row=self.LastRow()
 
         # Safe access to the watched column
         try:
-            current_value = last_row[idx]
+            current_value=last_row[idx]
         except Exception:
             self.AddColumn(None,ilab[0])
             return self.window
 
         # Determine previous counter (last column of previous row)
-        prev_count = 0
+        prev_count=0
         pIDX=len(last_row)   # current index in the matrix
-        if len(self.window) > 1:
-            prev_row = self.window[-2]
+        if len(self.window)>1:
+            prev_row=self.window[-2]
             if prev_row and len(prev_row)>=len(last_row):
-                prev_count = prev_row[pIDX]
+                prev_count=prev_row[pIDX]
             else:
-                prev_count = 0
+                prev_count=0
 
         # If the watched column equals the target, reset to reset_count
         if current_value == target_value:
-            counter = int(reset_count)
+            counter=int(reset_count)
         else:
             # Otherwise count down from the previous counter, floor at 0
-            counter = prev_count - 1 if prev_count and prev_count > 0 else 0
+            counter=prev_count-1 if prev_count and prev_count>0 else 0
 
         self.AddColumn(counter,ilab[0])
         return self.window
@@ -729,10 +729,10 @@ class TechnicalAnalysis:
 
         try:
             # Get the previous and current values for idx1 and idx2
-            prev_idx1 = self.window[-2][idx1]  # Previous value of idx1
-            prev_idx2 = self.window[-2][idx2]  # Previous value of idx2
-            curr_idx1 = self.window[-1][idx1]  # Current value of idx1
-            curr_idx2 = self.window[-1][idx2]  # Current value of idx2
+            prev_idx1=self.window[-2][idx1]  # Previous value of idx1
+            prev_idx2=self.window[-2][idx2]  # Previous value of idx2
+            curr_idx1=self.window[-1][idx1]  # Current value of idx1
+            curr_idx2=self.window[-1][idx2]  # Current value of idx2
         except Exception as err:
             self.AddColumn(None,ilab[0])  # Not enough data to calculate difference or crossing
             self.AddColumn(None,ilab[1])
@@ -745,18 +745,18 @@ class TechnicalAnalysis:
             return self.window
 
         # Calculate the difference between idx1 and idx2
-        difference = curr_idx1 - curr_idx2
+        difference=curr_idx1-curr_idx2
 
         # Detect crossing:
         # Crossover (idx1 crosses above idx2) => Return 1
         # Cross-under (idx1 crosses below idx2) => Return -1
         # No crossing => Return 0
-        if prev_idx1 <= prev_idx2 and curr_idx1 > curr_idx2:
-            cross_value = 1  # Crossover (idx1 crosses above idx2)
+        if prev_idx1 <= prev_idx2 and curr_idx1>curr_idx2:
+            cross_value=1  # Crossover (idx1 crosses above idx2)
         elif prev_idx1 >= prev_idx2 and curr_idx1 < curr_idx2:
-            cross_value = -1  # Cross-under (idx1 crosses below idx2)
+            cross_value=-1  # Cross-under (idx1 crosses below idx2)
         else:
-            cross_value = 0  # No crossing
+            cross_value=0  # No crossing
 
         # Append both the difference and the crossing result to the current slice
         self.AddColumn(difference,ilab[0])   # Append the difference
@@ -817,7 +817,7 @@ class TechnicalAnalysis:
             self.AddColumn(5,ilab[0])
             return self.window
 
-        s1 = 7 if self.window[-1][MA_IDX] >= self.window[-2][MA_IDX] else 3
+        s1=7 if self.window[-1][MA_IDX] >= self.window[-2][MA_IDX] else 3
         self.AddColumn(s1,ilab[0])
         return self.window
 
@@ -831,7 +831,7 @@ class TechnicalAnalysis:
             return self.window  # Not enough valid closing prices to calculate SMA
 
         # Get the last 'period' closing prices (index 4), extract closing price
-        idxptr = [row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
+        idxptr=[row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
 
         # Check if we have exactly the required number of closing prices
         if len(idxptr) < period:
@@ -839,7 +839,7 @@ class TechnicalAnalysis:
             return self.window  # Not enough valid closing prices to calculate SMA
 
         # Calculate the SMA of the last `period` closing prices
-        sma = sum(idxptr) / period
+        sma=sum(idxptr)/period
 
         self.AddColumn(sma,ilab[0])  # Update the last slice with the SMA
 
@@ -851,7 +851,7 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,1,default=["EMA"])
         # Get the last 'period' closing prices
-        idxptr = [row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
+        idxptr=[row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
 
         # Check if we have exactly the required number of closing prices
         if len(idxptr) < period:
@@ -859,14 +859,14 @@ class TechnicalAnalysis:
             return self.window  # Not enough valid closing prices to calculate EMA
 
         # Smoothing factor
-        k = 2 / (period + 1)
+        k=2/(period+1)
 
         # Start EMA with the SMA of the first 'period' values
-        ema = sum(idxptr) / period
+        ema=sum(idxptr)/period
 
         # Apply EMA formula for remaining values
         for price in idxptr[1:]:
-            ema = (price * k) + (ema * (1 - k))
+            ema=(price*k)+(ema*(1-k))
 
         # Append EMA to the last slice
         self.AddColumn(ema,ilab[0])
@@ -879,7 +879,7 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,1,default=["WMA"])
         # Get the last 'period' closing prices
-        idxptr = [row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
+        idxptr=[row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
 
         # Check if we have exactly the required number of closing prices
         if len(idxptr) < period:
@@ -887,13 +887,13 @@ class TechnicalAnalysis:
             return self.window  # Not enough valid closing prices to calculate WMA
 
         # Standard WMA weights: 1, 2, ..., period
-        weights = list(range(1, period + 1))
+        weights=list(range(1, period+1))
 
         # Weighted sum
-        weighted_sum = sum(price * weight for price, weight in zip(idxptr, weights))
+        weighted_sum=sum(price*weight for price, weight in zip(idxptr, weights))
 
         # Normalize by total weight
-        wma = weighted_sum / sum(weights)
+        wma=weighted_sum/sum(weights)
 
         # Append WMA to the last slice
         self.AddColumn(wma,ilab[0])
@@ -910,20 +910,20 @@ class TechnicalAnalysis:
         Calculate the Hull Moving Average (HMA) for the series at column `idx`.
 
         Formula:
-            HMA(p) = WMA( 2 * WMA(p/2) - WMA(p), sqrt(p) )
+            HMA(p)=WMA( 2*WMA(p/2)-WMA(p), sqrt(p) )
 
         Parameters:
             idx (int): Column index of the price series in the rolling window (e.g., closing price).
             period (int): Lookback period for the HMA calculation. Default is 21.
 
         Behavior:
-            - Works directly on the **last row** of self.window (`self.window[-1]`).
-            - Adds exactly 4 new columns to that row:
-                * WMA(p/2) Passed in
-                * WMA(p) Passed in
-                * Synthetic value = 2*WMA(p/2) - WMA(p)
-                * HMA(p)
-            - If there is not enough valid history, it still appends 2 None values.
+           -Works directly on the **last row** of self.window (`self.window[-1]`).
+           -Adds exactly 4 new columns to that row:
+               *WMA(p/2) Passed in
+               *WMA(p) Passed in
+               *Synthetic value=2*WMA(p/2)-WMA(p)
+               *HMA(p)
+           -If there is not enough valid history, it still appends 2 None values.
         """
 
         # Get column labels
@@ -940,10 +940,10 @@ class TechnicalAnalysis:
             return self.window
 
         # Step 1: WMA(period)
-        wma_full = self.window[-1][wmaIDX]
+        wma_full=self.window[-1][wmaIDX]
 
         # Step 2: WMA(period/2)
-        wma_half = self.window[-1][wma2IDX]
+        wma_half=self.window[-1][wma2IDX]
 
         # Check validity
         if wma_half is None or wma_full is None:
@@ -951,12 +951,12 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[1])
             return self.window
 
-        # Step 3: Synthetic = 2*WMA(p/2) - WMA(p)
-        synthetic_value = (2 * wma_half) - wma_full
+        # Step 3: Synthetic=2*WMA(p/2)-WMA(p)
+        synthetic_value=(2*wma_half)-wma_full
         self.AddColumn(synthetic_value,ilab[0])
 
         # Step 4: WMA(synthetic, sqrt(period))
-        sqrt_period = max(1, int(period ** 0.5))
+        sqrt_period=max(1, int(period ** 0.5))
         self.AddColumn(sqrt_period,ilab[1])
 
         return self.window
@@ -967,22 +967,22 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,1,default=["VWMA"])
         # Collect the last 'period' closing prices and volumes
-        prices = [row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None and row[vol_idx] is not None]
-        volumes = [row[vol_idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None and row[vol_idx] is not None]
+        prices=[row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None and row[vol_idx] is not None]
+        volumes=[row[vol_idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None and row[vol_idx] is not None]
 
         # Ensure we have enough data
         if len(prices) < period or len(volumes) < period:
             self.AddColumn(None,ilab[0])  # Append None if not enough data
             return self.window
 
-        # Calculate VWMA = sum(price * volume) / sum(volume)
-        weighted_sum = sum(p * v for p, v in zip(prices, volumes))
-        total_volume = sum(volumes)
+        # Calculate VWMA=sum(price*volume)/sum(volume)
+        weighted_sum=sum(p*v for p, v in zip(prices, volumes))
+        total_volume=sum(volumes)
 
         if total_volume == 0:
-            vwma = None
+            vwma=None
         else:
-            vwma = weighted_sum / total_volume
+            vwma=weighted_sum/total_volume
 
         # Append VWMA to the last slice
         self.AddColumn(vwma,ilab[0])
@@ -1002,10 +1002,10 @@ class TechnicalAnalysis:
             period (int): Lookback period for Wilder smoothing (default 14).
 
         Behavior:
-            - Works directly on the rolling window self.window.
-            - Appends the WilderMA result to the last row.
-            - Uses previous row's WilderMA value for recursive smoothing.
-            - If not enough history exists, appends None.
+           -Works directly on the rolling window self.window.
+           -Appends the WilderMA result to the last row.
+           -Uses previous row's WilderMA value for recursive smoothing.
+           -If not enough history exists, appends None.
 
         Returns:
             self.window (list of lists): Updated rolling window with new WilderMA column.
@@ -1018,9 +1018,9 @@ class TechnicalAnalysis:
             return self.window  # Nothing to calculate
 
         # Collect the last `period` values that exist in the rolling window
-        history = []
+        history=[]
         for row in self.window[-period:]:
-            if len(row) > idx and row[idx] is not None:
+            if len(row)>idx and row[idx] is not None:
                 history.append(row[idx])
 
         if not history:
@@ -1029,11 +1029,11 @@ class TechnicalAnalysis:
 
         # If this is the first RMA (less than period candles), use simple average
         if len(history) < period:
-            rma = sum(history) / len(history)
+            rma=sum(history)/len(history)
         else:
-            # Wilder's smoothing: RMA_today = (prev_RMA*(period-1) + current_value)/period
-            prev_rma = history[-2] if len(history) > 1 else history[0]
-            rma = (prev_rma * (period - 1) + history[-1]) / period
+            # Wilder's smoothing: RMA_today=(prev_RMA*(period-1)+current_value)/period
+            prev_rma=history[-2] if len(history)>1 else history[0]
+            rma=(prev_rma*(period-1)+history[-1])/period
 
         self.AddColumn(rma,ilab[0])
         return self.window
@@ -1049,9 +1049,9 @@ class TechnicalAnalysis:
             period (int): Lookback period to compute the lag (default 17). Lag is calculated as (period-1)//2.
 
         Behavior:
-            - Works directly on self.window[-1], appending the zero-lag value.
-            - If insufficient history exists, appends None to maintain column consistency.
-            - This function does NOT apply any smoothing itself; it only calculates the zero-lag derivative.
+           -Works directly on self.window[-1], appending the zero-lag value.
+           -If insufficient history exists, appends None to maintain column consistency.
+           -This function does NOT apply any smoothing itself; it only calculates the zero-lag derivative.
 
         Returns:
             self.window (list of lists): The updated rolling window with one new column containing
@@ -1065,7 +1065,7 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        lag = (period - 1) // 2
+        lag=(period-1) // 2
 
         # Ensure sufficient history
         if len(self.window) <= lag or self.window[-1][idx] is None or self.window[-lag-1][idx] is None:
@@ -1074,9 +1074,9 @@ class TechnicalAnalysis:
             return self.window
 
         # Compute zero-lag value
-        current_value = self.window[-1][idx]
-        lagged_value = self.window[-lag-1][idx]
-        zero_lag_value = current_value + (current_value - lagged_value)
+        current_value=self.window[-1][idx]
+        lagged_value=self.window[-lag-1][idx]
+        zero_lag_value=current_value+(current_value-lagged_value)
 
         # Append the zero-lag value to the last row
         self.AddColumn(zero_lag_value,ilab[0])
@@ -1094,9 +1094,9 @@ class TechnicalAnalysis:
             period (int): Lookback period over which to apply the sine weighting.
 
         Behavior:
-            - Works directly on self.window[-1], appending the sine-weighted value.
-            - If insufficient history exists, appends None to maintain column consistency.
-            - The weights follow a sine curve from 0 to pi, emphasizing the middle of the period.
+           -Works directly on self.window[-1], appending the sine-weighted value.
+           -If insufficient history exists, appends None to maintain column consistency.
+           -The weights follow a sine curve from 0 to pi, emphasizing the middle of the period.
 
         Returns:
             self.window (list of lists): The updated rolling window with one new column containing
@@ -1111,7 +1111,7 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract last 'period' values from the selected column
-        series = [row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
+        series=[row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
 
         # Ensure sufficient history
         if len(series) < period:
@@ -1124,11 +1124,11 @@ class TechnicalAnalysis:
             return self.window
 
         # Generate sine weights (0 -> pi)
-        weights = [math.sin((i + 1) * math.pi / period) for i in range(period)]
+        weights=[math.sin((i+1)*math.pi/period) for i in range(period)]
 
-        # Weighted sum / normalize
-        weighted_sum = sum(val * w for val, w in zip(series, weights))
-        sine_weighted_value = weighted_sum / sum(weights)
+        # Weighted sum/normalize
+        weighted_sum=sum(val*w for val, w in zip(series, weights))
+        sine_weighted_value=weighted_sum/sum(weights)
 
         # Append sine-weighted value to the last row
         self.AddColumn(sine_weighted_value,ilab[0])
@@ -1183,7 +1183,7 @@ class TechnicalAnalysis:
 
         # Current source (default: close)
 
-        source = self.window[-1][idx] if len(self.window) > 0 else None
+        source=self.window[-1][idx] if len(self.window)>0 else None
         if source is None:
             self.AddColumn(None,ilab[0])
             self.AddColumn(None,ilab[1])
@@ -1193,42 +1193,42 @@ class TechnicalAnalysis:
 
         # Determine start of JMA columns in previous row
         # If previous row exists and has >= 4 columns for JMA, use last 4 columns
-        last_row = self.window[-1] if len(self.window)>1 else None
+        last_row=self.window[-1] if len(self.window)>1 else None
         if last_row is None or None in last_row[-4:]:
             # First call: initialize previous JMA state
-            last_ma1 = source
-            last_det0 = 0.0
-            last_det1 = 0.0
-            last_jma = source
+            last_ma1=source
+            last_det0=0.0
+            last_det1=0.0
+            last_jma=source
         else:
             # Always take the **last 4 columns of the previous row** as prior JMA state
-            last_ma1, last_det0, last_det1, last_jma = last_row[-4:]
+            last_ma1, last_det0, last_det1, last_jma=last_row[-4:]
 
         # Pre-calculate constants
-        phase_value = min(max((phase * 0.01) + 1.5, 0.5), 2.5)
-        beta = factor * (period - 1) / ((factor * (period - 1)) + 2)
-        len1 = max((math.log(math.sqrt(0.5 * (period - 1))) / math.log(2.0)) + 2.0, 0)
-        pow1 = max(len1 - 2.0, 0.5)
-        pow1Reciprocal = 1.0 / pow1
+        phase_value=min(max((phase*0.01)+1.5, 0.5), 2.5)
+        beta=factor*(period-1)/((factor*(period-1))+2)
+        len1=max((math.log(math.sqrt(0.5*(period-1)))/math.log(2.0))+2.0, 0)
+        pow1=max(len1-2.0, 0.5)
+        pow1Reciprocal=1.0/pow1
 
         # Adaptive smoothing parameters
-        rvolty = 1.0  # fixed for strict JMA
-        pow2 = rvolty ** pow1
-        alpha = beta ** pow2
-        alphaSquared = alpha ** 2
-        oneMinusAlpha = 1.0 - alpha
-        oneMinusAlphaSquared = oneMinusAlpha ** 2
+        rvolty=1.0  # fixed for strict JMA
+        pow2=rvolty ** pow1
+        alpha=beta ** pow2
+        alphaSquared=alpha ** 2
+        oneMinusAlpha=1.0-alpha
+        oneMinusAlphaSquared=oneMinusAlpha ** 2
 
-        # Stage 1 - preliminary smoothing (adaptive EMA)
-        ma1 = source + (alpha * (last_ma1 - source))
+        # Stage 1-preliminary smoothing (adaptive EMA)
+        ma1=source+(alpha*(last_ma1-source))
 
-        # Stage 2 - Kalman-style adjustment
-        det0 = (source - ma1) * (1 - beta) + beta * last_det0
-        ma2 = ma1 + (phase_value * det0)
+        # Stage 2-Kalman-style adjustment
+        det0=(source-ma1)*(1-beta)+beta*last_det0
+        ma2=ma1+(phase_value*det0)
 
-        # Stage 3 - final smoothing
-        det1 = ((ma2 - last_jma) * oneMinusAlphaSquared) + (alphaSquared * last_det1)
-        jma = last_jma + det1
+        # Stage 3-final smoothing
+        det1=((ma2-last_jma)*oneMinusAlphaSquared)+(alphaSquared*last_det1)
+        jma=last_jma+det1
 
         # Append new JMA columns to the current row
         self.AddColumn(ma1,ilab[0])
@@ -1244,20 +1244,20 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,1,default=["RSI"])
 
-        # Collect the last 'period + 1' closing prices
-        prices = [row[idx] for row in self.window[-(period+1):] if len(row)>idx and row[idx] is not None]
+        # Collect the last 'period+1' closing prices
+        prices=[row[idx] for row in self.window[-(period+1):] if len(row)>idx and row[idx] is not None]
 
-        if len(prices) < period + 1:
+        if len(prices) < period+1:
             # Not enough data to calculate RSI
             self.AddColumn(None,ilab[0])
             return self.window
 
         # Calculate gains and losses
-        gains = []
-        losses = []
+        gains=[]
+        losses=[]
         for i in range(1, len(prices)):
-            delta = prices[i] - prices[i-1]
-            if delta > 0:
+            delta=prices[i]-prices[i-1]
+            if delta>0:
                 gains.append(delta)
                 losses.append(0)
             else:
@@ -1265,46 +1265,46 @@ class TechnicalAnalysis:
                 losses.append(-delta)  # Losses as positive numbers
 
         # Calculate average gain and loss
-        avg_gain = sum(gains) / period
-        avg_loss = sum(losses) / period
+        avg_gain=sum(gains)/period
+        avg_loss=sum(losses)/period
 
         # Avoid division by zero
         if avg_loss == 0:
-            rsi = 100
+            rsi=100
         else:
-            rs = avg_gain / avg_loss
-            rsi = 100 - (100 / (1 + rs))
+            rs=avg_gain/avg_loss
+            rsi=100-(100/(1+rs))
 
         # Append RSI to the last slice
         self.AddColumn(rsi,ilab[0])
 
         return self.window
 
-    # ADX indicator - fully transparent
+    # ADX indicator-fully transparent
 
     def ADX(self, high_idx=2, low_idx=3, close_idx=4, period=14, labels=None):
         # Get column labels
         ilab=self.intlab(labels, 10, default=["ADXTR", "DM+", "DM-", "TR_s", "DM+_s", "DM-_s", "DI+", "DI-", "DX", "ADX"])
 
-        n = len(self.window)
+        n=len(self.window)
 
-        if n < period + 1:
+        if n<period+1:
             for i in range(len(ilab)):
                 self.AddColumn(None,ilab[i])
             return self.window
 
         # Prepare lists for TR, +DM, -DM
-        tr_list = []
-        plus_dm_list = []
-        minus_dm_list = []
+        tr_list=[]
+        plus_dm_list=[]
+        minus_dm_list=[]
 
         for i in range(-period, 0):
             try:
-                high = self.window[i][high_idx]
-                low = self.window[i][low_idx]
-                prev_high = self.window[i-1][high_idx]
-                prev_low = self.window[i-1][low_idx]
-                prev_close = self.window[i-1][close_idx]
+                high=self.window[i][high_idx]
+                low=self.window[i][low_idx]
+                prev_high=self.window[i-1][high_idx]
+                prev_low=self.window[i-1][low_idx]
+                prev_close=self.window[i-1][close_idx]
             except Exception:
                 for i in range(len(ilab)):
                     self.AddColumn(None,ilab[i])
@@ -1315,9 +1315,9 @@ class TechnicalAnalysis:
                     self.AddColumn(None,ilab[i])
                 return self.window
 
-            tr = max(high - low, abs(high - prev_close), abs(low - prev_close))
-            plus_dm = high - prev_high if (high - prev_high) > (prev_low - low) and (high - prev_high) > 0 else 0
-            minus_dm = prev_low - low if (prev_low - low) > (high - prev_high) and (prev_low - low) > 0 else 0
+            tr=max(high-low, abs(high-prev_close), abs(low-prev_close))
+            plus_dm=high-prev_high if (high-prev_high)>(prev_low-low) and (high-prev_high)>0 else 0
+            minus_dm=prev_low-low if (prev_low-low)>(high-prev_high) and (prev_low-low)>0 else 0
 
             tr_list.append(tr)
             plus_dm_list.append(plus_dm)
@@ -1328,31 +1328,31 @@ class TechnicalAnalysis:
         self.AddColumn(minus_dm_list[-1],ilab[2]) # DM-
 
         # Wilder smoothing for first TR, +DM, -DM
-        sm_tr = sum(tr_list)/period
-        sm_plus_dm = sum(plus_dm_list)/period
-        sm_minus_dm = sum(minus_dm_list)/period
+        sm_tr=sum(tr_list)/period
+        sm_plus_dm=sum(plus_dm_list)/period
+        sm_minus_dm=sum(minus_dm_list)/period
 
         self.AddColumn(sm_tr,ilab[3])
         self.AddColumn(sm_plus_dm,ilab[4])
         self.AddColumn(sm_minus_dm,ilab[5])
 
         # +DI and -DI
-        plus_di = 100 * sm_plus_dm / sm_tr if sm_tr != 0 else 0
-        minus_di = 100 * sm_minus_dm / sm_tr if sm_tr != 0 else 0
+        plus_di=100*sm_plus_dm/sm_tr if sm_tr!=0 else 0
+        minus_di=100*sm_minus_dm/sm_tr if sm_tr!=0 else 0
 
         self.AddColumn(plus_di,ilab[6])
         self.AddColumn(minus_di,ilab[7])
 
-        # DX = abs(+DI - -DI) / (+DI + -DI) * 100
-        dx = 100 * abs(plus_di - minus_di) / (plus_di + minus_di) if (plus_di + minus_di) != 0 else 0
+        # DX=abs(+DI--DI)/(+DI+-DI)*100
+        dx=100*abs(plus_di-minus_di)/(plus_di+minus_di) if (plus_di+minus_di)!=0 else 0
         self.AddColumn(dx,ilab[8])
 
         # Calculate ADX recursively if previous ADX exists
         if len(self.window[-2]) >= 3 and self.window[-2][-1] is not None:
-            prev_adx = self.window[-2][-1]
-            adx = (prev_adx * (period - 1) + dx) / period
+            prev_adx=self.window[-2][-1]
+            adx=(prev_adx*(period-1)+dx)/period
         else:
-            adx = dx  # first ADX = first DX
+            adx=dx  # first ADX=first DX
 
         self.AddColumn(adx,ilab[9])
         return self.window
@@ -1370,7 +1370,7 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,5,default=["Mean", "Variance", "StdDev", "BBUpper", "BBLower"])
 
-        n = len(self.window)
+        n=len(self.window)
 
         if n < period:
             self.AddColumn(None,ilab[0])    # mean
@@ -1380,7 +1380,7 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[4])    # lower band
             return self.window
 
-        series = [row[idx] for row in self.window[-period:] if len(row) > idx and row[idx] is not None]
+        series=[row[idx] for row in self.window[-period:] if len(row)>idx and row[idx] is not None]
 
         if len(series) < period:
             self.AddColumn(None,ilab[0])    # mean
@@ -1390,13 +1390,13 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[4])    # lower band
             return self.window
 
-        middle_band = self.window[-1][idx]  # existing MA
-        mean = sum(series) / period
-        variance = sum((x - mean) ** 2 for x in series) / period
-        stddev = math.sqrt(variance)
+        middle_band=self.window[-1][idx]  # existing MA
+        mean=sum(series)/period
+        variance=sum((x-mean) ** 2 for x in series)/period
+        stddev=math.sqrt(variance)
 
-        upper_band = middle_band + stddev_mult * stddev
-        lower_band = middle_band - stddev_mult * stddev
+        upper_band=middle_band+stddev_mult*stddev
+        lower_band=middle_band-stddev_mult*stddev
 
         self.AddColumn(mean,ilab[0])
         self.AddColumn(variance,ilab[1])
@@ -1411,10 +1411,10 @@ class TechnicalAnalysis:
     def BollingerBandsB(self, CloseIDX, UpperBandIDX, LowerBandIDX, labels=None):
         """
         Calculate Bollinger Bands %B (Percent B).
-        %B = (Price - Lower Band) / (Upper Band - Lower Band)
+        %B=(Price-Lower Band)/(Upper Band-Lower Band)
 
         This indicator quantifies a security's price relative to the upper and lower
-        Bollinger Bands. A value of 0.5 means the price is at the middle band, > 1 is
+        Bollinger Bands. A value of 0.5 means the price is at the middle band,>1 is
         above the upper band, and < 0 is below the lower band.
 
         Parameters:
@@ -1434,18 +1434,18 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        last_row = self.LastRow()
+        last_row=self.LastRow()
 
         # Check if all required column indices are valid for the last row
-        required_indices = [CloseIDX, UpperBandIDX, LowerBandIDX]
+        required_indices=[CloseIDX, UpperBandIDX, LowerBandIDX]
         if len(last_row) <= max(required_indices):
             self.AddColumn(None,ilab[0])
             return self.window
 
         # Extract values from the last row
-        close_price = last_row[CloseIDX]
-        upper_band = last_row[UpperBandIDX]
-        lower_band = last_row[LowerBandIDX]
+        close_price=last_row[CloseIDX]
+        upper_band=last_row[UpperBandIDX]
+        lower_band=last_row[LowerBandIDX]
 
         # Check if any of the necessary values are None
         if any(v is None for v in [close_price, upper_band, lower_band]):
@@ -1453,16 +1453,16 @@ class TechnicalAnalysis:
             return self.window
 
         # Calculate the denominator (the range between the bands)
-        band_range = upper_band - lower_band
+        band_range=upper_band-lower_band
 
         # Avoid division by zero if the bands have converged to the same value
         if band_range == 0:
             # If range is 0, %B is undefined. Can be set to 0.5 if price is on the band.
             # Appending None is safer to indicate an undefined state.
-            pctb = 0
+            pctb=0
         else:
             # Calculate %B using the formula
-            pctb = (close_price - lower_band) / band_range
+            pctb=(close_price-lower_band)/band_range
 
         # Add the calculated %B value as a new column to the last row
         self.AddColumn(pctb,ilab[0])
@@ -1484,9 +1484,9 @@ class TechnicalAnalysis:
                                     Must take (idx, period) and return self.window.
 
         Behavior:
-            - Uses existing moving averages stored in self.window.
-            - Appends 3 new columns to self.window[-1]: MACD line, Signal line, Histogram.
-            - If signal_func is None, defaults to EMA over MACD line.
+           -Uses existing moving averages stored in self.window.
+           -Appends 3 new columns to self.window[-1]: MACD line, Signal line, Histogram.
+           -If signal_func is None, defaults to EMA over MACD line.
         """
 
         # Get column labels
@@ -1499,8 +1499,8 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[2])
             return self.window
 
-        fast = self.window[-1][idxFAST]
-        slow = self.window[-1][idxSLOW]
+        fast=self.window[-1][idxFAST]
+        slow=self.window[-1][idxSLOW]
 
         if fast is None or slow is None:
             self.AddColumn(None,ilab[0])
@@ -1509,24 +1509,24 @@ class TechnicalAnalysis:
             return self.window
 
         # MACD line
-        macd_value = fast - slow
+        macd_value=fast-slow
         self.AddColumn(macd_value,ilab[0])
 
         # If no custom signal_func is provided, use EMA as default
         if signal_func is None:
-            signal_func = self.EMA
+            signal_func=self.EMA
 
         # Prepare a synthetic column for MACD line temporarily
-        temp_idx = len(self.window[-1]) - 1  # MACD column index
+        temp_idx=len(self.window[-1])-1  # MACD column index
         # Apply the moving average function to get the signal line
         signal_func(temp_idx, period,labels=[ilab[1]])
 
         # The signal line is appended at the last column
-        signal_idx = len(self.window[-1]) - 1
-        signal_value = self.window[-1][signal_idx]
+        signal_idx=len(self.window[-1])-1
+        signal_value=self.window[-1][signal_idx]
 
-        # Histogram = MACD - Signal
-        histogram = macd_value - signal_value if signal_value is not None else None
+        # Histogram=MACD-Signal
+        histogram=macd_value-signal_value if signal_value is not None else None
         self.AddColumn(histogram,ilab[2])
 
         return self.window
@@ -1553,7 +1553,7 @@ class TechnicalAnalysis:
         ilab=self.intlab(labels,2,default=["TR","ATR"])
 
         if smooth_func is None:
-            smooth_func = self.RMA  # default smoothing
+            smooth_func=self.RMA  # default smoothing
 
         # Ensure at least one previous candle exists
         if len(self.window) < 2:
@@ -1561,8 +1561,8 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[1])
             return self.window
 
-        row = self.window[-1]
-        prev_row = self.window[-2]
+        row=self.window[-1]
+        prev_row=self.window[-2]
 
         # Check for missing data
         if (len(row) <= max(high_idx, low_idx, close_idx)
@@ -1574,23 +1574,23 @@ class TechnicalAnalysis:
             return self.window
 
         # Calculate True Range (TR)
-        high = row[high_idx]
-        low = row[low_idx]
-        prev_close = prev_row[close_idx]
+        high=row[high_idx]
+        low=row[low_idx]
+        prev_close=prev_row[close_idx]
 
-        tr = max(high - low, abs(high - prev_close), abs(low - prev_close))
+        tr=max(high-low, abs(high-prev_close), abs(low-prev_close))
         self.AddColumn(tr,ilab[0])
-        tr_idx = len(self.window[-1]) - 1  # index of TR in row
+        tr_idx=len(self.window[-1])-1  # index of TR in row
 
         # Collect TR values for initial ATR calculation
-        TRs = []
+        TRs=[]
         for r in self.window[-period:]:
-            if len(r) > tr_idx and r[tr_idx] is not None:
+            if len(r)>tr_idx and r[tr_idx] is not None:
                 TRs.append(r[tr_idx])
 
         # If we have exactly 'period' TRs, set initial ATR as simple average
         if len(TRs) == period:
-            initial_atr = sum(TRs) / period
+            initial_atr=sum(TRs)/period
             self.AddColumn(initial_atr,ilab[1])
         else:
             # Apply chosen smoothing function to TR
@@ -1620,7 +1620,7 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,3,default=["KLine","%K","%D"])
 
-        n = len(self.window)
+        n=len(self.window)
         if n < k_period:
             self.AddColumn(None,ilab[0])
             self.AddColumn(None,ilab[1])
@@ -1628,9 +1628,9 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract last k_period highs, lows, closes
-        highs = [row[high_idx] for row in self.window[-k_period:] if len(row) > high_idx and row[high_idx] is not None]
-        lows = [row[low_idx] for row in self.window[-k_period:] if len(row) > low_idx and row[low_idx] is not None]
-        closes = [row[close_idx] for row in self.window[-k_period:] if len(row) > close_idx and row[close_idx] is not None]
+        highs=[row[high_idx] for row in self.window[-k_period:] if len(row)>high_idx and row[high_idx] is not None]
+        lows=[row[low_idx] for row in self.window[-k_period:] if len(row)>low_idx and row[low_idx] is not None]
+        closes=[row[close_idx] for row in self.window[-k_period:] if len(row)>close_idx and row[close_idx] is not None]
 
         if len(highs) < k_period or len(lows) < k_period or len(closes) < k_period:
             self.AddColumn(None,ilab[0])
@@ -1638,27 +1638,27 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[2])
             return self.window
 
-        high_max = max(highs)
-        low_min = min(lows)
-        close_last = closes[-1]
+        high_max=max(highs)
+        low_min=min(lows)
+        close_last=closes[-1]
 
         if high_max == low_min:
-            raw_k = 0.0
+            raw_k=0.0
         else:
-            raw_k = 100 * (close_last - low_min) / (high_max - low_min)
+            raw_k=100*(close_last-low_min)/(high_max-low_min)
 
         # Append raw %K first
         self.AddColumn(raw_k,ilab[0])
-        k_idx = len(self.window[-1]) - 1
+        k_idx=len(self.window[-1])-1
 
         # Smooth %K using moving average (k_smooth)
         if ma_func is None:
-            ma_func = self.EMA
+            ma_func=self.EMA
         ma_func(k_idx, k_smooth,labels=[ilab[1]])
-        smoothed_k = self.window[-1][-1]  # %K smoothed
+        smoothed_k=self.window[-1][-1]  # %K smoothed
 
         # Append smoothed %K
-        d_idx = len(self.window[-1]) - 1
+        d_idx=len(self.window[-1])-1
 
         # Smooth %D using moving average (d_smooth) of smoothed %K
         ma_func(d_idx, d_smooth,labels=[ilab[2]])
@@ -1684,27 +1684,27 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,1,default=["Williams%R"])
 
-        n = len(self.window)
+        n=len(self.window)
         if n < period:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        highs = [row[high_idx] for row in self.window[-period:] if len(row) > high_idx and row[high_idx] is not None]
-        lows = [row[low_idx] for row in self.window[-period:] if len(row) > low_idx and row[low_idx] is not None]
-        closes = [row[close_idx] for row in self.window[-period:] if len(row) > close_idx and row[close_idx] is not None]
+        highs=[row[high_idx] for row in self.window[-period:] if len(row)>high_idx and row[high_idx] is not None]
+        lows=[row[low_idx] for row in self.window[-period:] if len(row)>low_idx and row[low_idx] is not None]
+        closes=[row[close_idx] for row in self.window[-period:] if len(row)>close_idx and row[close_idx] is not None]
 
         if len(highs) < period or len(lows) < period or len(closes) < period:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        high_max = max(highs)
-        low_min = min(lows)
-        close_last = closes[-1]
+        high_max=max(highs)
+        low_min=min(lows)
+        close_last=closes[-1]
 
         if high_max == low_min:
-            wr = 0.0
+            wr=0.0
         else:
-            wr = -100 * (high_max - close_last) / (high_max - low_min)
+            wr=-100*(high_max-close_last)/(high_max-low_min)
 
         self.AddColumn(wr,ilab[0])
         return self.window
@@ -1721,7 +1721,7 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract the last 'period' closing prices
-        close_prices = [row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
+        close_prices=[row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
 
         # Require at least two valid prices
         if len(close_prices) < periods:
@@ -1729,12 +1729,12 @@ class TechnicalAnalysis:
             return self.window
 
         # Calculate daily returns
-        returns = []
+        returns=[]
         for i in range(1, len(close_prices)):
-            prev_close = close_prices[i - 1]
-            curr_close = close_prices[i]
-            if prev_close != 0:
-                daily_return = (curr_close - prev_close) / prev_close
+            prev_close=close_prices[i-1]
+            curr_close=close_prices[i]
+            if prev_close!=0:
+                daily_return=(curr_close-prev_close)/prev_close
                 returns.append(daily_return)
 
         if len(returns) < 2:
@@ -1742,10 +1742,10 @@ class TechnicalAnalysis:
             return self.window
 
         # Calculate the standard deviation of returns
-        n = len(returns)
-        mean_return = sum(returns) / n
-        sum_squared_diff = sum((r - mean_return) ** 2 for r in returns)
-        volatility = (sum_squared_diff / (n - 1)) ** 0.5
+        n=len(returns)
+        mean_return=sum(returns)/n
+        sum_squared_diff=sum((r-mean_return) ** 2 for r in returns)
+        volatility=(sum_squared_diff/(n-1)) ** 0.5
 
         self.AddColumn(volatility,ilab[0])
 
@@ -1785,7 +1785,7 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract the last 'period' closing prices
-        close_prices = [row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
+        close_prices=[row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
 
         # Require at least two valid prices
         if len(close_prices) < periods:
@@ -1826,7 +1826,7 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract last-period closes
-        closes = [row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
+        closes=[row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
 
         # Require full period of valid closes
         if len(closes) < periods:
@@ -1837,12 +1837,12 @@ class TechnicalAnalysis:
             return self.window
 
         # Compute log returns
-        log_returns = []
+        log_returns=[]
         for i in range(1, len(closes)):
-            c1 = closes[i - 1]
-            c2 = closes[i]
-            if c1 != 0:
-                lr = math.log(c2 / c1)
+            c1=closes[i-1]
+            c2=closes[i]
+            if c1!=0:
+                lr=math.log(c2/c1)
                 log_returns.append(lr)
 
         # Store last log return (intermediate)
@@ -1855,17 +1855,17 @@ class TechnicalAnalysis:
             return self.window
 
         # Mean of log returns
-        n = len(log_returns)
-        mean_r = sum(log_returns) / n
+        n=len(log_returns)
+        mean_r=sum(log_returns)/n
         self.AddColumn(mean_r,ilab[1])
 
         # Compute variance
-        var_sum = sum((r - mean_r) ** 2 for r in log_returns)
-        variance = var_sum / (n - 1)
+        var_sum=sum((r-mean_r) ** 2 for r in log_returns)
+        variance=var_sum/(n-1)
         self.AddColumn(variance,ilab[2])
 
         # Sigma
-        sigma = variance ** 0.5
+        sigma=variance ** 0.5
         self.AddColumn(sigma,ilab[3])
 
         return self.window
@@ -1885,7 +1885,7 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract recent closes
-        closes = [row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
+        closes=[row[CloseIDX] for row in self.window[-periods:] if row[CloseIDX] is not None]
 
         # Require full period
         if len(closes) < periods:
@@ -1896,12 +1896,12 @@ class TechnicalAnalysis:
             return self.window
 
         # Compute simple returns
-        returns = []
+        returns=[]
         for i in range(1, len(closes)):
-            p1 = closes[i - 1]
-            p2 = closes[i]
-            if p1 != 0:
-                r = (p2 - p1) / p1
+            p1=closes[i-1]
+            p2=closes[i]
+            if p1!=0:
+                r=(p2-p1)/p1
                 returns.append(r)
 
         # Store last return
@@ -1915,21 +1915,21 @@ class TechnicalAnalysis:
             return self.window
 
         # Mean return
-        n = len(returns)
-        mean_r = sum(returns) / n
+        n=len(returns)
+        mean_r=sum(returns)/n
         self.AddColumn(mean_r,ilab[1])
 
         # Variance
-        var_sum = 0.0
+        var_sum=0.0
         for r in returns:
-            diff = r - mean_r
-            var_sum += diff * diff
+            diff=r-mean_r
+            var_sum += diff*diff
 
-        variance = var_sum / (n - 1)
+        variance=var_sum/(n-1)
         self.AddColumn(variance,ilab[2])
 
         # Historical sigma
-        sigma = variance ** 0.5
+        sigma=variance ** 0.5
         self.AddColumn(sigma,ilab[3])
 
         return self.window
@@ -1957,14 +1957,14 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract lows from the last 'period' candles
-        lows = [row[low_idx] for row in self.window[-period:] if len(row) > low_idx and row[low_idx] is not None]
+        lows=[row[low_idx] for row in self.window[-period:] if len(row)>low_idx and row[low_idx] is not None]
 
         if len(lows)<period:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        # Support level = minimum low in the period
-        support_level = min(lows)
+        # Support level=minimum low in the period
+        support_level=min(lows)
 
         # Append to the last row of the rolling window
         self.AddColumn(support_level,ilab[0])
@@ -1993,14 +1993,14 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract highs from the last 'period' candles
-        highs = [row[high_idx] for row in self.window[-period:] if len(row) > high_idx and row[high_idx] is not None]
+        highs=[row[high_idx] for row in self.window[-period:] if len(row)>high_idx and row[high_idx] is not None]
 
         if len(highs)<period:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        # Resistance level = maximum high in the period
-        resistance_level = max(highs)
+        # Resistance level=maximum high in the period
+        resistance_level=max(highs)
 
         # Append to the last row of the rolling window
         self.AddColumn(resistance_level,ilab[0])
@@ -2030,8 +2030,8 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[3])  # AF
             return self.window
 
-        prev_row = self.window[-2]
-        curr_row = self.window[-1]
+        prev_row=self.window[-2]
+        curr_row=self.window[-1]
 
         # Use current row to guarentee placement in matrix.
         sarIDX=len(curr_row)
@@ -2043,35 +2043,35 @@ class TechnicalAnalysis:
         prev_af=prev_row[sarIDX+3] if prev_row[sarIDX+3] is not None else startAF
 
         # Determine current trend
-        trend = prev_trend
-        ep = prev_ep
-        af = prev_af
-        sar = prev_sar
+        trend=prev_trend
+        ep=prev_ep
+        af=prev_af
+        sar=prev_sar
 
         # Update SAR
-        sar = sar + af * (ep - sar)
+        sar=sar+af*(ep-sar)
 
         # Check for trend reversal
         if trend == 1:  # Uptrend
             if curr_row[LowIDX] < sar:
-                trend = -1
-                sar = ep
-                ep = curr_row[LowIDX]
-                af = startAF
+                trend=-1
+                sar=ep
+                ep=curr_row[LowIDX]
+                af=startAF
             else:
-                if curr_row[HighIDX] > ep:
-                    ep = curr_row[HighIDX]
-                    af = min(af + stepAF, maxAF)
+                if curr_row[HighIDX]>ep:
+                    ep=curr_row[HighIDX]
+                    af=min(af+stepAF, maxAF)
         else:  # Downtrend
-            if curr_row[HighIDX] > sar:
-                trend = 1
-                sar = ep
-                ep = curr_row[HighIDX]
-                af = startAF
+            if curr_row[HighIDX]>sar:
+                trend=1
+                sar=ep
+                ep=curr_row[HighIDX]
+                af=startAF
             else:
                 if curr_row[LowIDX] < ep:
-                    ep = curr_row[LowIDX]
-                    af = min(af + stepAF, maxAF)
+                    ep=curr_row[LowIDX]
+                    af=min(af+stepAF, maxAF)
 
         # Append results as new columns
         self.AddColumn(sar,ilab[0])     # SAR
@@ -2086,7 +2086,7 @@ class TechnicalAnalysis:
     def Momentum(self, colIDX=4, period=10, labels=None):
         """
         Calculate momentum for a given column index and period.
-        Momentum = Current value - value N periods ago
+        Momentum=Current value-value N periods ago
         Appends the result as a new column in the rolling window.
 
         :param colIDX: int, the column index in the rolling window to calculate momentum on
@@ -2097,7 +2097,7 @@ class TechnicalAnalysis:
         ilab=self.intlab(labels,1,default=["Momentum"])
 
         # Get the last row
-        last_row = self.LastRow()
+        last_row=self.LastRow()
 
         # Ensure there is enough history
         if len(self.window) < period+1:
@@ -2105,21 +2105,21 @@ class TechnicalAnalysis:
             return self.window
 
         # Calculate momentum
-        if len(self.window[-(period + 1)])<colIDX+1:
+        if len(self.window[-(period+1)])<colIDX+1:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        past_value = self.window[-(period + 1)][colIDX]
+        past_value=self.window[-(period+1)][colIDX]
         if past_value is None:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        current_value = last_row[colIDX]
+        current_value=last_row[colIDX]
 
         if past_value is not None and current_value is not None:
-            momentum = current_value - past_value
+            momentum=current_value-past_value
         else:
-            momentum = None
+            momentum=None
 
         # Add momentum as new column
         self.AddColumn(momentum,ilab[0])
@@ -2128,7 +2128,7 @@ class TechnicalAnalysis:
     def RateOfChange(self, colIDX=4, period=10, absolute=False, labels=None):
         """
         Calculate the Rate of Change (ROC) for a given column index over a specified period.
-        ROC = ((current value - value N periods ago) / value N periods ago) * 100
+        ROC=((current value-value N periods ago)/value N periods ago)*100
         The result is appended as a new column to the rolling window.
 
         Parameters:
@@ -2138,29 +2138,29 @@ class TechnicalAnalysis:
         # Get column labels
         ilab=self.intlab(labels,1,default=["ROC"])
 
-        last_row = self.LastRow()
+        last_row=self.LastRow()
 
         # Check if enough rows exist
-        if len(self.window) > period:
-            past_row = self.window[-period-1]  # Row N periods ago
+        if len(self.window)>period:
+            past_row=self.window[-period-1]  # Row N periods ago
             if len(past_row)<colIDX+1:
-                roc = None
+                roc=None
             else:
-                current_value = last_row[colIDX]
-                past_value = past_row[colIDX]
+                current_value=last_row[colIDX]
+                past_value=past_row[colIDX]
 
                 if current_value is not None and past_value is not None:
                     if past_value==0:
                         roc=0
                     else:
                         if absolute:
-                            roc=(abs((current_value-past_value))/(current_value+past_value)) * 100
+                            roc=(abs((current_value-past_value))/(current_value+past_value))*100
                         else:
-                            roc=((current_value-past_value)/(current_value+past_value)) * 100
+                            roc=((current_value-past_value)/(current_value+past_value))*100
                 else:
-                    roc = None
+                    roc=None
         else:
-            roc = None
+            roc=None
 
         # Add ROC as a new column
         self.AddColumn(roc,ilab[0])
@@ -2186,28 +2186,28 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])
             return self.window
 
-        last_row = self.LastRow()
+        last_row=self.LastRow()
         prevIDX=len(last_row)   # Get the right idx for the OBV
-        prev_row = self.window[-2]  # Previous row
+        prev_row=self.window[-2]  # Previous row
 
-        close_now = last_row[closeIDX]
-        close_prev = prev_row[closeIDX]
-        vol_now = last_row[volumeIDX]
+        close_now=last_row[closeIDX]
+        close_prev=prev_row[closeIDX]
+        vol_now=last_row[volumeIDX]
         if len(prev_row)<prevIDX+1:
             self.AddColumn(vol_now,ilab[0])
             return self.window
 
-        obv_prev = prev_row[prevIDX] if prev_row[prevIDX] is not None else vol_now  # Use last column as previous OBV
+        obv_prev=prev_row[prevIDX] if prev_row[prevIDX] is not None else vol_now  # Use last column as previous OBV
 
         if close_now is not None and close_prev is not None and vol_now is not None:
-            if close_now > close_prev:
-                obv = obv_prev + vol_now
+            if close_now>close_prev:
+                obv=obv_prev+vol_now
             elif close_now < close_prev:
-                obv = obv_prev - vol_now
+                obv=obv_prev-vol_now
             else:
-                obv = obv_prev
+                obv=obv_prev
         else:
-            obv = vol_now
+            obv=vol_now
 
         # Add OBV as a new column
         self.AddColumn(obv,ilab[0])
@@ -2223,20 +2223,20 @@ class TechnicalAnalysis:
             self.AddColumn(0.0,ilab[0])   # Initialize VPT at 0 for the first row
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        c1 = prev_row[CloseIDX]
-        c2 = last_row[CloseIDX]
-        v2 = last_row[VolIDX]
+        c1=prev_row[CloseIDX]
+        c2=last_row[CloseIDX]
+        v2=last_row[VolIDX]
 
         # Retrieve last VPT (already stored in column), if available
-        prev_vpt = self.window[-2][-1] if self.window[-2][-1] is not None else 0.0
+        prev_vpt=self.window[-2][-1] if self.window[-2][-1] is not None else 0.0
 
-        vpt = prev_vpt
+        vpt=prev_vpt
 
-        if c1 != 0:  # avoid division by zero
-            vpt = prev_vpt + v2 * ((c2 - c1) / c1)
+        if c1!=0:  # avoid division by zero
+            vpt=prev_vpt+v2*((c2-c1)/c1)
 
         self.AddColumn(vpt,ilab[0])
         return self.window
@@ -2255,27 +2255,27 @@ class TechnicalAnalysis:
             return self.window
 
         if len(self.window)==1:
-            prev_cum_pv = 0.0
-            prev_cum_vol = 0.0
+            prev_cum_pv=0.0
+            prev_cum_vol=0.0
         else:
-            prev_cum_pv = self.window[-2][-3] if self.window[-2][-3] is not None else 0.0
-            prev_cum_vol = self.window[-2][-2] if self.window[-2][-2] is not None else 0.0
+            prev_cum_pv=self.window[-2][-3] if self.window[-2][-3] is not None else 0.0
+            prev_cum_vol=self.window[-2][-2] if self.window[-2][-2] is not None else 0.0
 
-        last_row = self.LastRow()
+        last_row=self.LastRow()
 
-        h = last_row[HighIDX]
-        l = last_row[LowIDX]
-        c = last_row[CloseIDX]
-        v = last_row[VolIDX]
+        h=last_row[HighIDX]
+        l=last_row[LowIDX]
+        c=last_row[CloseIDX]
+        v=last_row[VolIDX]
 
-        tp = (h + l + c) / 3.0   # Typical Price
+        tp=(h+l+c)/3.0   # Typical Price
 
-        cum_pv = prev_cum_pv + tp * v
-        cum_vol = prev_cum_vol + v
+        cum_pv=prev_cum_pv+tp*v
+        cum_vol=prev_cum_vol+v
 
-        vwap = None
-        if cum_vol != 0:
-            vwap = cum_pv / cum_vol
+        vwap=None
+        if cum_vol!=0:
+            vwap=cum_pv/cum_vol
 
         # Add 3 transparent columns
         self.AddColumn(cum_pv,ilab[0])
@@ -2295,28 +2295,28 @@ class TechnicalAnalysis:
         Calculate the Vortex Indicator (VI) over a rolling window.
 
         Parameters:
-            period (int): Period for the calculation (default = 14).
+            period (int): Period for the calculation (default=14).
             OpenIDX (int): Index of Open in the OHLCV row.
             HighIDX (int): Index of High in the OHLCV row.
             LowIDX (int): Index of Low in the OHLCV row.
             CloseIDX (int): Index of Close in the OHLCV row.
 
         Adds 3 columns per row:
-            - VI+ : Positive Vortex line (bullish strength).
-            - VI- : Negative Vortex line (bearish strength).
-            - TR  : True Range of the current bar (for traceability).
+           -VI+ : Positive Vortex line (bullish strength).
+           -VI- : Negative Vortex line (bearish strength).
+           -TR  : True Range of the current bar (for traceability).
 
         Formula:
-            VM+ = |H_t - L_{t-1}|
-            VM- = |L_t - H_{t-1}|
-            TR  = max(H_t - L_t, |H_t - C_{t-1}|, |L_t - C_{t-1}|)
+            VM+=|H_t-L_{t-1}|
+            VM-=|L_t-H_{t-1}|
+            TR =max(H_t-L_t, |H_t-C_{t-1}|, |L_t-C_{t-1}|)
 
-            VI+ = sum(VM+ over N) / sum(TR over N)
-            VI- = sum(VM- over N) / sum(TR over N)
+            VI+=sum(VM+ over N)/sum(TR over N)
+            VI-=sum(VM- over N)/sum(TR over N)
 
         Interpretation:
-            - VI+ rising above VI- suggests bullish trend continuation.
-            - VI- rising above VI+ suggests bearish trend continuation.
+           -VI+ rising above VI- suggests bullish trend continuation.
+           -VI- rising above VI+ suggests bearish trend continuation.
         """
 
         # Get column labels
@@ -2328,39 +2328,39 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[2])  # TR
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        h1, l1, c1 = prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
-        h2, l2, c2 = last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
+        h1, l1, c1=prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
+        h2, l2, c2=last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
 
         # True Range of the current bar
-        tr = max(h2 - l2, abs(h2 - c1), abs(l2 - c1))
+        tr=max(h2-l2, abs(h2-c1), abs(l2-c1))
 
         # Initialize series for last N values
-        vm_plus_series = []
-        vm_minus_series = []
-        tr_series = []
+        vm_plus_series=[]
+        vm_minus_series=[]
+        tr_series=[]
 
-        count = 0
+        count=0
         # Walk back N periods to compute rolling sums
         for i in range(-period+1, 1):
             if -i <= len(self.window):
-                row = self.GetRow(i)
+                row=self.GetRow(i)
                 if row is not None and row[0] is not None:
                     prow=self.GetRow(i-1)
-                    ph, pl, pc = prow[HighIDX], prow[LowIDX], prow[CloseIDX]
-                    ch, cl, cc = row[HighIDX], row[LowIDX], row[CloseIDX]
+                    ph, pl, pc=prow[HighIDX], prow[LowIDX], prow[CloseIDX]
+                    ch, cl, cc=row[HighIDX], row[LowIDX], row[CloseIDX]
 
                     if None in [ch, cl, cc, ph, pl, pc]:
                         continue
 
                     # TR for this bar
-                    t = max(ch - cl, abs(ch - pc), abs(cl - pc))
+                    t=max(ch-cl, abs(ch-pc), abs(cl-pc))
                     # Upward movement
-                    vp = abs(ch - pl)
+                    vp=abs(ch-pl)
                     # Downward movement
-                    vm = abs(cl - ph)
+                    vm=abs(cl-ph)
 
                     vm_plus_series.append(vp)
                     vm_minus_series.append(vm)
@@ -2369,13 +2369,13 @@ class TechnicalAnalysis:
 
         # Compute VI+ and VI- if enough data
         if count < period-1:
-            vi_plus, vi_minus = None, None
+            vi_plus, vi_minus=None, None
         else:
-            sum_vm_plus = sum(vm_plus_series)
-            sum_vm_minus = sum(vm_minus_series)
-            sum_tr = sum(tr_series)
-            vi_plus = sum_vm_plus / sum_tr if sum_tr != 0 else None
-            vi_minus = sum_vm_minus / sum_tr if sum_tr != 0 else None
+            sum_vm_plus=sum(vm_plus_series)
+            sum_vm_minus=sum(vm_minus_series)
+            sum_tr=sum(tr_series)
+            vi_plus=sum_vm_plus/sum_tr if sum_tr!=0 else None
+            vi_minus=sum_vm_minus/sum_tr if sum_tr!=0 else None
 
         # Add results as new columns
         self.AddColumn(vi_plus,ilab[0])
@@ -2403,7 +2403,7 @@ class TechnicalAnalysis:
 
     def Aroon(self, HighIDX=2, LowIDX=3, period=14, labels=None):
         # Get column labels
-        ilab = self.intlab(labels, 2, default=["AROON+", "AROON-"])
+        ilab=self.intlab(labels, 2, default=["AROON+", "AROON-"])
 
         # Need at least period rows
         if len(self.window) < period:
@@ -2412,9 +2412,9 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract the last period highs and lows (oldest -> newest)
-        window_slice = self.window[-period:]
-        highs = []
-        lows = []
+        window_slice=self.window[-period:]
+        highs=[]
+        lows=[]
         for row in window_slice:
             # ensure the row is long enough and values are present
             if len(row) <= max(HighIDX, LowIDX):
@@ -2431,16 +2431,16 @@ class TechnicalAnalysis:
             return self.window
 
         # Find most recent occurrence of the highest high and lowest low
-        max_high = max(highs)
-        min_low = min(lows)
+        max_high=max(highs)
+        min_low=min(lows)
 
         # index from the end: 0 means most recent bar
-        periods_since_high = highs[::-1].index(max_high)
-        periods_since_low = lows[::-1].index(min_low)
+        periods_since_high=highs[::-1].index(max_high)
+        periods_since_low=lows[::-1].index(min_low)
 
-        # canonical Aroon formula (0-based periods-since, denominator = period)
-        aroon_up = ((period - periods_since_high) / period) * 100
-        aroon_down = ((period - periods_since_low) / period) * 100
+        # canonical Aroon formula (0-based periods-since, denominator=period)
+        aroon_up=((period-periods_since_high)/period)*100
+        aroon_down=((period-periods_since_low)/period)*100
 
         self.AddColumn(aroon_up, ilab[0])
         self.AddColumn(aroon_down, ilab[1])
@@ -2461,7 +2461,7 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[3])  # Chikou signal
             return self.window
 
-        last_row = self.LastRow()
+        last_row=self.LastRow()
         if any(last_row[i] is None for i in [tenkan_idx, kijun_idx, senkouA_idx, senkouB_idx, chikou_idx, close_idx]):
             self.AddColumn(None,ilab[0])  # Tenkan/Kijun distance cross
             self.AddColumn(None,ilab[1])  # tenkan/Kijun cross
@@ -2473,30 +2473,30 @@ class TechnicalAnalysis:
         self.Cross(tenkan_idx, kijun_idx,labels=[ilab[0],ilab[1]])
 
         # 2. Cloud signal (price vs cloud)
-        price = last_row[close_idx]
-        senkouA = last_row[senkouA_idx]
-        senkouB = last_row[senkouB_idx]
+        price=last_row[close_idx]
+        senkouA=last_row[senkouA_idx]
+        senkouB=last_row[senkouB_idx]
 
-        upper = max(senkouA, senkouB)
-        lower = min(senkouA, senkouB)
+        upper=max(senkouA, senkouB)
+        lower=min(senkouA, senkouB)
 
-        if price > upper:
-            cloud_signal = 1   # bullish
+        if price>upper:
+            cloud_signal=1   # bullish
         elif price < lower:
-            cloud_signal = -1  # bearish
+            cloud_signal=-1  # bearish
         else:
-            cloud_signal = 0   # neutral (inside the cloud)
+            cloud_signal=0   # neutral (inside the cloud)
 
         self.AddColumn(cloud_signal,ilab[2])
 
         # 3. Chikou confirmation (lagging span vs price)
-        chikou = last_row[chikou_idx]
-        if chikou > price:
-            chikou_signal = 1
+        chikou=last_row[chikou_idx]
+        if chikou>price:
+            chikou_signal=1
         elif chikou < price:
-            chikou_signal = -1
+            chikou_signal=-1
         else:
-            chikou_signal = 0
+            chikou_signal=0
 
         self.AddColumn(chikou_signal,ilab[3])
 
@@ -2522,7 +2522,7 @@ class TechnicalAnalysis:
     #   below 1x1 is bearish.
     #
     # Gann HiLo
-    #   Long Strategy: Automatic. If Price > SMA(High), the Activator line
+    #   Long Strategy: Automatic. If Price>SMA(High), the Activator line
     #   is Support.
     #   Short Strategy: Automatic. If Price < SMA(Low), the Activator line
     #   is Resistance.
@@ -2550,7 +2550,7 @@ class TechnicalAnalysis:
     # Parameters:
     # scale: The "Price Units per Bar". CRITICAL. If None, it auto-calculates
     #        based on the average range of the lookback period (Scale =
-    #        Range / Time). For manual tuning: Crypto (~10-100), Forex
+    #        Range/Time). For manual tuning: Crypto (~10-100), Forex
     #        (~0.0001).
     # direction: 'long' (anchors to Lows, projects up) or 'short' (anchors
     #             to Highs, projects down).
@@ -2570,15 +2570,15 @@ class TechnicalAnalysis:
 
         # Extract the relevant slice for analysis
         # We need to find the anchor within the lookback window
-        window_slice = self.window[-lookback:]
+        window_slice=self.window[-lookback:]
 
         # 1. FIND THE ANCHOR
-        anchor_price = None
-        time_delta = 0
+        anchor_price=None
+        time_delta=0
 
         if direction.lower() == 'short':
             # Find Highest High
-            highs = [row[HighIDX] for row in window_slice if row[HighIDX] is not None]
+            highs=[row[HighIDX] for row in window_slice if row[HighIDX] is not None]
             if not highs:
                 self.AddColumn(None,ilab[0]) # Anchor Price
                 self.AddColumn(None,ilab[1]) # Time Delta
@@ -2587,19 +2587,19 @@ class TechnicalAnalysis:
                 self.AddColumn(None,ilab[4]) # 1x2
                 return self.window
 
-            anchor_price = max(highs)
+            anchor_price=max(highs)
 
             # Find the relative index of that high (0 is the oldest in
             # slice, -1 is current) We reverse list to find the *most
             # recent* occurrence if there are duplicates relative_idx from
             # the end
 
-            rev_highs = highs[::-1]
-            idx_from_end = rev_highs.index(anchor_price)
-            time_delta = idx_from_end # 0 means the anchor is the current bar
+            rev_highs=highs[::-1]
+            idx_from_end=rev_highs.index(anchor_price)
+            time_delta=idx_from_end # 0 means the anchor is the current bar
         else:
             # Default 'long': Find Lowest Low
-            lows = [row[LowIDX] for row in window_slice if row[LowIDX] is not None]
+            lows=[row[LowIDX] for row in window_slice if row[LowIDX] is not None]
             if not lows:
                 self.AddColumn(None,ilab[0]) # Anchor Price
                 self.AddColumn(None,ilab[1]) # Time Delta
@@ -2608,46 +2608,46 @@ class TechnicalAnalysis:
                 self.AddColumn(None,ilab[4]) # 1x2
                 return self.window
 
-            anchor_price = min(lows)
-            rev_lows = lows[::-1]
-            idx_from_end = rev_lows.index(anchor_price)
-            time_delta = idx_from_end
+            anchor_price=min(lows)
+            rev_lows=lows[::-1]
+            idx_from_end=rev_lows.index(anchor_price)
+            time_delta=idx_from_end
 
         # 2. DETERMINE SCALE (The Geometric Aspect) If scale is not
         # provided, we auto-fit it to the box size to ensure 45-degree
         # visually represents the trend of the lookback period.
 
-        calc_scale = scale
+        calc_scale=scale
         if calc_scale is None or calc_scale == 'auto':
 
-            # Simple heuristic: Average Range / Lookback
+            # Simple heuristic: Average Range/Lookback
             # This prevents the fan from being vertical or flat on untuned assets
-            range_max = float("-inf")
-            range_min = float("inf")
+            range_max=float("-inf")
+            range_min=float("inf")
             for row in window_slice:
-                 if row[HighIDX] is not None: range_max = max(range_max, row[HighIDX])
-                 if row[LowIDX] is not None: range_min = min(range_min, row[LowIDX])
+                 if row[HighIDX] is not None: range_max=max(range_max, row[HighIDX])
+                 if row[LowIDX] is not None: range_min=min(range_min, row[LowIDX])
 
-            if range_max > range_min:
-                calc_scale = (range_max - range_min) / lookback
+            if range_max>range_min:
+                calc_scale=(range_max-range_min)/lookback
             else:
-                calc_scale = 1.0
+                calc_scale=1.0
 
-        # 3. CALCULATE GANN ANGLES (y = mx + b)
+        # 3. CALCULATE GANN ANGLES (y=mx+b)
         # For 'long', lines go UP (+). For 'short', lines go DOWN (-).
 
-        factor = 1 if direction.lower() == 'long' else -1
+        factor=1 if direction.lower() == 'long' else -1
 
         # 1x1 is the balance line
-        gann_1x1 = anchor_price + (factor * calc_scale * time_delta)
+        gann_1x1=anchor_price+(factor*calc_scale*time_delta)
 
         # 2x1 is the fast line (Steeper)
         # Price moves 2 units for every 1 unit of time
-        gann_2x1 = anchor_price + (factor * (calc_scale * 2) * time_delta)
+        gann_2x1=anchor_price+(factor*(calc_scale*2)*time_delta)
 
         # 1x2 is the slow line (Flatter)
         # Price moves 0.5 units for every 1 unit of time
-        gann_1x2 = anchor_price + (factor * (calc_scale * 0.5) * time_delta)
+        gann_1x2=anchor_price+(factor*(calc_scale*0.5)*time_delta)
 
         # 4. APPEND COLUMNS (Transparency)
         self.AddColumn(anchor_price,ilab[0])
@@ -2666,7 +2666,7 @@ class TechnicalAnalysis:
         ilab=self.intlab(labels,4,default=["SMAH","SMAL","HiLoTrend","Activator"])
 
         # Need enough history for the MA
-        if len(self.window) < period + 1:
+        if len(self.window) < period+1:
             self.AddColumn(None,ilab[0]) # SMA High
             self.AddColumn(None,ilab[1]) # SMA Low
             self.AddColumn(None,ilab[2]) # Trend
@@ -2674,8 +2674,8 @@ class TechnicalAnalysis:
             return self.window
 
         # 1. Calculate Simple Moving Averages of Highs and Lows
-        highs = [row[HighIDX] for row in self.window[-period:] if row[HighIDX] is not None]
-        lows = [row[LowIDX] for row in self.window[-period:] if row[LowIDX] is not None]
+        highs=[row[HighIDX] for row in self.window[-period:] if row[HighIDX] is not None]
+        lows=[row[LowIDX] for row in self.window[-period:] if row[LowIDX] is not None]
 
         if len(highs) < period or len(lows) < period:
             self.AddColumn(None,ilab[0]) # SMA High
@@ -2684,24 +2684,24 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[3]) # Activator Line
             return self.window
 
-        sma_high = sum(highs) / period
-        sma_low = sum(lows) / period
+        sma_high=sum(highs)/period
+        sma_low=sum(lows)/period
 
         # 2. Determine Trend based on previous state
         # Get previous row
-        prev_row = self.window[-2]
-        curr_row = self.window[-1]
-        close = curr_row[CloseIDX]
+        prev_row=self.window[-2]
+        curr_row=self.window[-1]
+        close=curr_row[CloseIDX]
 
         # We need to find the previous trend state.
         # Since this adds 4 columns, we look back 4 columns in the previous row.
         # If it's the first run, default to trend based on current close vs SMA.
-        prev_trend_idx = len(prev_row) - 2 # Trend is the 3rd column added
+        prev_trend_idx=len(prev_row)-2 # Trend is the 3rd column added
 
-#        if len(prev_row) > prev_trend_idx and prev_row[prev_trend_idx] is not None:
-#            trend = prev_row[prev_trend_idx]
+#        if len(prev_row)>prev_trend_idx and prev_row[prev_trend_idx] is not None:
+#            trend=prev_row[prev_trend_idx]
 #        else:
-        # Initialize: If close > SMA_High, Bullish (1), else Bearish (-1)
+        # Initialize: If close>SMA_High, Bullish (1), else Bearish (-1)
         trend=0
         if close>sma_high:
             trend=1
@@ -2713,15 +2713,15 @@ class TechnicalAnalysis:
         # If we were Bullish (1) and Close breaks below SMA_Low -> Flip to Bearish
         if trend == 1:
             if close < sma_low:
-                trend = -1
+                trend=-1
         # If we were Bearish (-1) and Close breaks above SMA_High -> Flip to Bullish
         else:
-            if close > sma_high:
-                trend = 1
+            if close>sma_high:
+                trend=1
         """
         # 4. Determine the Activator Value (The line to plot)
         # If Bullish, the stop is the Low MA. If Bearish, the stop is the High MA.
-        activator = sma_low if trend == 1 else sma_high
+        activator=sma_low if trend == 1 else sma_high
 
         # 5. Append Columns
         self.AddColumn(sma_high,ilab[0])
@@ -2749,7 +2749,7 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[3]) # Major Level (Trailing Stop)
             return self.window
 
-        current_price = self.window[-1][CloseIDX]
+        current_price=self.window[-1][CloseIDX]
         if current_price is None:
             self.AddColumn(None,ilab[0]) # Anchor
             self.AddColumn(None,ilab[1]) # Degrees
@@ -2760,7 +2760,7 @@ class TechnicalAnalysis:
         # 1. FIND ANCHOR and DEFINE MATH
         if direction.lower() == 'short':
             # Find Highest High
-            slice_vals = [row[HighIDX] for row in self.window[-period:] if row[HighIDX] is not None]
+            slice_vals=[row[HighIDX] for row in self.window[-period:] if row[HighIDX] is not None]
             if not slice_vals:
                 self.AddColumn(None,ilab[0]) # Anchor
                 self.AddColumn(None,ilab[1]) # Degrees
@@ -2768,20 +2768,20 @@ class TechnicalAnalysis:
                 self.AddColumn(None,ilab[3]) # Major Level (Trailing Stop)
                 return self.window
 
-            anchor = max(slice_vals)
+            anchor=max(slice_vals)
 
             # Math: Shorting means Price < Anchor.
             # We measure how much we have fallen (Contracting spiral).
             # Diff is positive representing distance traveled downwards.
-            sqrt_anchor = math.sqrt(anchor)
-            sqrt_price = math.sqrt(current_price)
-            diff = sqrt_anchor - sqrt_price
+            sqrt_anchor=math.sqrt(anchor)
+            sqrt_price=math.sqrt(current_price)
+            diff=sqrt_anchor-sqrt_price
 
             # Logic: We are subtracting from the Anchor's root
-            math_op = -1
+            math_op=-1
         else:
             # Default Long: Find Lowest Low
-            slice_vals = [row[LowIDX] for row in self.window[-period:] if row[LowIDX] is not None]
+            slice_vals=[row[LowIDX] for row in self.window[-period:] if row[LowIDX] is not None]
             if not slice_vals:
                 self.AddColumn(None,ilab[0]) # Anchor
                 self.AddColumn(None,ilab[1]) # Degrees
@@ -2789,19 +2789,19 @@ class TechnicalAnalysis:
                 self.AddColumn(None,ilab[3]) # Major Level (Trailing Stop)
                 return self.window
 
-            anchor = min(slice_vals)
+            anchor=min(slice_vals)
 
-            # Math: Long means Price > Anchor
-            sqrt_anchor = math.sqrt(anchor)
-            sqrt_price = math.sqrt(current_price)
-            diff = sqrt_price - sqrt_anchor
+            # Math: Long means Price>Anchor
+            sqrt_anchor=math.sqrt(anchor)
+            sqrt_price=math.sqrt(current_price)
+            diff=sqrt_price-sqrt_anchor
 
             # Logic: We are adding to the Anchor's root
-            math_op = 1
+            math_op=1
 
         # 2. CALCULATE DEGREES
-        # 1.0 diff in Sqrt = 180 degrees
-        degrees_rotation = diff * 180.0
+        # 1.0 diff in Sqrt=180 degrees
+        degrees_rotation=diff*180.0
 
         # 3. CALCULATE LEVELS
         # Note: If diff is negative (Price broke below anchor for Long, or
@@ -2810,23 +2810,23 @@ class TechnicalAnalysis:
 
         # TARGET (Next 90 degrees)
         # We look for the next 0.5 increment
-        turns = math.floor(diff / 0.5)
-        next_step_factor = (turns + 1) * 0.5
+        turns=math.floor(diff/0.5)
+        next_step_factor=(turns+1)*0.5
 
         # Calculate Target Price
-        # Long: (SqrtAnchor + Factor)^2
-        # Short: (SqrtAnchor - Factor)^2
-        val_next = sqrt_anchor + (math_op * next_step_factor)
+        # Long: (SqrtAnchor+Factor)^2
+        # Short: (SqrtAnchor-Factor)^2
+        val_next=sqrt_anchor+(math_op*next_step_factor)
         # Prevent math domain error (negative numbers) for shorts going to 0
-        if val_next < 0: val_next = 0
-        next_target = val_next ** 2
+        if val_next < 0: val_next=0
+        next_target=val_next ** 2
 
         # TRAILING STOP (Major 180 degrees)
         # We look for the completed 1.0 increment
-        support_step_factor = math.floor(diff / 1.0) * 1.0
-        val_support = sqrt_anchor + (math_op * support_step_factor)
-        if val_support < 0: val_support = 0
-        major_level = val_support ** 2
+        support_step_factor=math.floor(diff/1.0)*1.0
+        val_support=sqrt_anchor+(math_op*support_step_factor)
+        if val_support < 0: val_support=0
+        major_level=val_support ** 2
 
         # 4. APPEND
         self.AddColumn(anchor,ilab[0])
@@ -2847,7 +2847,7 @@ class TechnicalAnalysis:
         """
         Calculates market regime probabilities using a Hidden Markov Model.
 
-        DomState: 1 = Bullish, -1 = Bearish, 0 = Chop
+        DomState: 1=Bullish, -1=Bearish, 0=Chop
 
         Converted from pine script
         """
@@ -2855,7 +2855,7 @@ class TechnicalAnalysis:
         ilab=self.intlab(labels,9,default=["ObsMom", "ObsVol", "LikeBull", "LikeBear", "LikeChop", "ProbBull", "ProbBear", "ProbChop", "DomState"])
 
         # 1. Warmup: We need enough history for ROC, EMA, and StDev of those values
-        warmup = length * 2
+        warmup=length*2
         if len(self.window) < warmup:
             self.AddColumn(None,ilab[0])
             self.AddColumn(None,ilab[1])
@@ -2870,20 +2870,20 @@ class TechnicalAnalysis:
 
         # --- STEP 1: CALCULATE EMISSIONS (Observables) ---
         # Momentum Observable (Z-Score of Smoothed ROC)
-        # mom_raw = ta.roc(close, 1)
-        # obs_mom = (ema(mom_raw) - sma(ema(mom_raw))) / stdev(ema(mom_raw))
+        # mom_raw=ta.roc(close, 1)
+        # obs_mom=(ema(mom_raw)-sma(ema(mom_raw)))/stdev(ema(mom_raw))
 
         def get_series_roc(idx, lookback):
-            vals = []
+            vals=[]
             for i in range(-lookback, 0):
-                c_now = self.window[i][idx]
-                c_prev = self.window[i-1][idx]
-                if c_now is not None and c_prev is not None and c_prev != 0:
-                    vals.append(((c_now - c_prev) / c_prev) * 100)
+                c_now=self.window[i][idx]
+                c_prev=self.window[i-1][idx]
+                if c_now is not None and c_prev is not None and c_prev!=0:
+                    vals.append(((c_now-c_prev)/c_prev)*100)
             return vals
 
         # Calculate Z-Score for Momentum
-        mom_history = get_series_roc(CloseIDX, length + length)
+        mom_history=get_series_roc(CloseIDX, length+length)
         if len(mom_history) < length:
             self.AddColumn(None,ilab[0])
             self.AddColumn(None,ilab[1])
@@ -2897,11 +2897,11 @@ class TechnicalAnalysis:
             return self.window
 
         # Simple EMA of ROC
-        k = 2 / (length + 1)
-        ema_mom_list = []
-        curr_ema = sum(mom_history[:length]) / length
+        k=2/(length+1)
+        ema_mom_list=[]
+        curr_ema=sum(mom_history[:length])/length
         for val in mom_history[length:]:
-            curr_ema = (val * k) + (curr_ema * (1 - k))
+            curr_ema=(val*k)+(curr_ema*(1-k))
             ema_mom_list.append(curr_ema)
 
         # Z-Score the smoothed momentum
@@ -2909,86 +2909,86 @@ class TechnicalAnalysis:
         m_std=0
         obs_mom=0
         if len(ema_mom_list)>0:
-            m_mean = sum(ema_mom_list) / len(ema_mom_list)
-            m_std = (sum((x - m_mean)**2 for x in ema_mom_list) / len(ema_mom_list))**0.5
-            obs_mom = (ema_mom_list[-1] - m_mean) / m_std if m_std != 0 else 0.0
+            m_mean=sum(ema_mom_list)/len(ema_mom_list)
+            m_std=(sum((x-m_mean)**2 for x in ema_mom_list)/len(ema_mom_list))**0.5
+            obs_mom=(ema_mom_list[-1]-m_mean)/m_std if m_std!=0 else 0.0
 
         # Volatility Observable (Z-Score of ATR)
         # (Simplified ATR approach for internal calculation)
-        tr_history = []
+        tr_history=[]
         for i in range(-length-length, 0):
-            h, l, c_prev = self.window[i][HighIDX], self.window[i][LowIDX], self.window[i-1][CloseIDX]
+            h, l, c_prev=self.window[i][HighIDX], self.window[i][LowIDX], self.window[i-1][CloseIDX]
             if None not in [h, l, c_prev]:
-                tr_history.append(max(h - l, abs(h - c_prev), abs(l - c_prev)))
+                tr_history.append(max(h-l, abs(h-c_prev), abs(l-c_prev)))
 
         if len(tr_history) < length:
-            obs_vol = 0.0
+            obs_vol=0.0
         else:
-            vol_mean = sum(tr_history[-length:]) / length
-            vol_std = (sum((x - vol_mean)**2 for x in tr_history[-length:]) / length)**0.5
-            obs_vol = (tr_history[-1] - vol_mean) / vol_std if vol_std != 0 else 0.0
+            vol_mean=sum(tr_history[-length:])/length
+            vol_std=(sum((x-vol_mean)**2 for x in tr_history[-length:])/length)**0.5
+            obs_vol=(tr_history[-1]-vol_mean)/vol_std if vol_std!=0 else 0.0
 
         # --- STEP 2: LIKELIHOOD FUNCTION (PDF) ---
         def f_pdf(_x, _mu, _sigma):
-            _var = _sigma ** 2
+            _var=_sigma ** 2
             if _var == 0: return 0.0
-            return (1.0 / math.sqrt(2.0 * math.pi * _var)) * math.exp(-((_x - _mu)**2) / (2.0 * _var))
+            return (1.0/math.sqrt(2.0*math.pi*_var))*math.exp(-((_x-_mu)**2)/(2.0*_var))
 
         # Profiles defined in the logic
-        like_bull = f_pdf(obs_mom, 1.0, 1.0) * f_pdf(obs_vol, -0.5, 1.0)
-        like_bear = f_pdf(obs_mom, -1.0, 1.0) * f_pdf(obs_vol, 1.0, 1.0)
-        like_chop = f_pdf(obs_mom, 0.0, 0.5) * f_pdf(obs_vol, 1.5, 1.0)
+        like_bull=f_pdf(obs_mom, 1.0, 1.0)*f_pdf(obs_vol, -0.5, 1.0)
+        like_bear=f_pdf(obs_mom, -1.0, 1.0)*f_pdf(obs_vol, 1.0, 1.0)
+        like_chop=f_pdf(obs_mom, 0.0, 0.5)*f_pdf(obs_vol, 1.5, 1.0)
 
         # --- STEP 3: BAYESIAN UPDATE ---
         # Transition Probabilities
-        t_bull_bear = (1.0 - p_stay_bull) * 0.2
-        t_bull_chop = (1.0 - p_stay_bull) * 0.8
-        t_bear_bull = (1.0 - p_stay_bear) * 0.2
-        t_bear_chop = (1.0 - p_stay_bear) * 0.8
-        t_chop_bull = (1.0 - p_stay_chop) * 0.5
-        t_chop_bear = (1.0 - p_stay_chop) * 0.5
+        t_bull_bear=(1.0-p_stay_bull)*0.2
+        t_bull_chop=(1.0-p_stay_bull)*0.8
+        t_bear_bull=(1.0-p_stay_bear)*0.2
+        t_bear_chop=(1.0-p_stay_bear)*0.8
+        t_chop_bull=(1.0-p_stay_chop)*0.5
+        t_chop_bear=(1.0-p_stay_chop)*0.5
 
         # Get previous probabilities from the matrix
-        prev_row = self.window[-2]
+        prev_row=self.window[-2]
 
         # We assume the last state columns were [prob_bull, prob_bear,
         # prob_chop, dom_state] These will be indices -4, -3, -2 relative to
         # the previous end of calculation
 
-        h_idx = len(prev_row) - 4
+        h_idx=len(prev_row)-4
 
-        if len(prev_row) > h_idx and prev_row[h_idx] is not None:
-            p_bull_prev = prev_row[h_idx]
-            p_bear_prev = prev_row[h_idx+1]
-            p_chop_prev = prev_row[h_idx+2]
+        if len(prev_row)>h_idx and prev_row[h_idx] is not None:
+            p_bull_prev=prev_row[h_idx]
+            p_bear_prev=prev_row[h_idx+1]
+            p_chop_prev=prev_row[h_idx+2]
         else:
             # Initial state: equal probability
-            p_bull_prev = p_bear_prev = p_chop_prev = 1/3.0
+            p_bull_prev=p_bear_prev=p_chop_prev=1/3.0
 
         # Calculate Priors
-        prior_bull = (p_bull_prev * p_stay_bull) + (p_bear_prev * t_bear_bull) + (p_chop_prev * t_chop_bull)
-        prior_bear = (p_bull_prev * t_bull_bear) + (p_bear_prev * p_stay_bear) + (p_chop_prev * t_chop_bear)
-        prior_chop = (p_bull_prev * t_bull_chop) + (p_bear_prev * t_bear_chop) + (p_chop_prev * p_stay_chop)
+        prior_bull=(p_bull_prev*p_stay_bull)+(p_bear_prev*t_bear_bull)+(p_chop_prev*t_chop_bull)
+        prior_bear=(p_bull_prev*t_bull_bear)+(p_bear_prev*p_stay_bear)+(p_chop_prev*t_chop_bear)
+        prior_chop=(p_bull_prev*t_bull_chop)+(p_bear_prev*t_bear_chop)+(p_chop_prev*p_stay_chop)
 
         # Posteriors
-        post_bull = prior_bull * like_bull
-        post_bear = prior_bear * like_bear
-        post_chop = prior_chop * like_chop
+        post_bull=prior_bull*like_bull
+        post_bear=prior_bear*like_bear
+        post_chop=prior_chop*like_chop
 
-        total_post = post_bull + post_bear + post_chop
+        total_post=post_bull+post_bear+post_chop
 
-        prob_bull = post_bull / total_post if total_post > 0 else p_bull_prev
-        prob_bear = post_bear / total_post if total_post > 0 else p_bear_prev
-        prob_chop = post_chop / total_post if total_post > 0 else p_chop_prev
+        prob_bull=post_bull/total_post if total_post>0 else p_bull_prev
+        prob_bear=post_bear/total_post if total_post>0 else p_bear_prev
+        prob_chop=post_chop/total_post if total_post>0 else p_chop_prev
 
         # --- STEP 4: DOMINANT STATE ---
-        dom_state = 0
-        if prob_bull > prob_bear and prob_bull > prob_chop:
-            dom_state = 1
-        elif prob_bear > prob_bull and prob_bear > prob_chop:
-            dom_state = -1
+        dom_state=0
+        if prob_bull>prob_bear and prob_bull>prob_chop:
+            dom_state=1
+        elif prob_bear>prob_bull and prob_bear>prob_chop:
+            dom_state=-1
         else:
-            dom_state = 0
+            dom_state=0
 
         # Append all 9 columns
         self.AddColumn(obs_mom,ilab[0])
@@ -3003,6 +3003,63 @@ class TechnicalAnalysis:
 
         return self.window
 
+    # CDVB — Confirmed Directional Volume Balance
+    # C>O and C>prev C = bullish
+    # O>C and O>prev O = bearish
+    # Everything else Neutral
+
+    def CDVB(self, open_idx=1, close_idx=4, volume_idx=5, period=31, labels=None):
+        # Get column labels
+        ilab=self.intlab(labels,1,default=["BullVol","NeutralVol","BearVol","BullishPCT","NeutralPCT","BearishPCT"])
+        if len(self.window)<period+1:
+            for i in range(len(ilab)):
+                self.AddColumn(None,ilab[i]) # Update the last slice with None
+            return self.window  # Not enough valid closing prices to calculate SMA
+
+        # Get the last 'period' closing prices (index 4), extract closing price
+        optr=[row[open_idx] for row in self.window[-period+1:] if len(row)>open_idx and row[open_idx] is not None]
+        cptr=[row[close_idx] for row in self.window[-period+1:] if len(row)>close_idx and row[close_idx] is not None]
+        vptr=[row[volume_idx] for row in self.window[-period+1:] if len(row)>volume_idx and row[volume_idx] is not None]
+
+        # Check if we have exactly the required number of closing prices
+        if len(optr)<period-1 or len(cptr)<period-1 or len(vptr)<period-1 \
+        or (len(optr)!=len(cptr) or len(optr)!=len(vptr) or len(cptr)!=len(vptr)):
+            for i in range(len(ilab)):
+                self.AddColumn(None,ilab[i]) # Update the last slice with None
+            return self.window  # Not enough valid closing prices to calculate SMA
+
+        bullVol=0
+        bearVol=0
+        neutral=0
+        for i in range(1,len(cptr)):
+            po=optr[i-1]
+            o=optr[i]
+            pc=cptr[i-1]
+            c=cptr[i]
+            v=vptr[i]
+
+            if c>o and c>pc and c>po:
+                bullVol+=v
+            elif c<o and c<pc and c<po:
+                bearVol+=v
+            else:
+                neutral+=v
+
+        self.AddColumn(bullVol,ilab[0])    # Bullish volume
+        self.AddColumn(neutral,ilab[1])    # Neutral
+        self.AddColumn(bearVol,ilab[2])    # Bearish
+
+        total=(bullVol+neutral+bearVol)
+        bullpct=(bullVol/total)*100 if total>0 else 0
+        neutralpct=(neutral/total)*100 if total>0 else 0
+        bearpct=(bearVol/total)*100 if total>0 else 0
+
+        self.AddColumn(bullpct,ilab[3])    # Bullish %
+        self.AddColumn(neutralpct,ilab[4])    # Neutral
+        self.AddColumn(bearpct,ilab[5])    # Bearish
+
+        return self.window
+
     ## Future indicator additions (No particular order)
 
     # Super Trend
@@ -3013,12 +3070,12 @@ class TechnicalAnalysis:
     # Accumulation/Distribution Line (A/D)
     # Money Flow Index (MFI)
 
-    ## Volatility / Band-based
+    ## Volatility/Band-based
 
     # Keltner Channels
     # Donchian Channels
 
-    ## Trend / Moving Average Variants
+    ## Trend/Moving Average Variants
 
     ## Oscillators
 
@@ -3029,7 +3086,7 @@ class TechnicalAnalysis:
     ## Other
 
     # Pivot Points
-    # Fibonacci Retracements / Extensions
+    # Fibonacci Retracements/Extensions
 
     ##
     ## Candlestick patterns
@@ -3444,28 +3501,28 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bullish engulfing (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isBullEngulf = 0
+        isBullEngulf=0
 
         # First candle bearish
         if c1 < o1:
             # Second candle bullish
-            if c2 > o2:
+            if c2>o2:
                 # Engulfing condition
                 if o2 <= c1 and c2 >= o1:
-                    isBullEngulf = 1
+                    isBullEngulf=1
 
         self.AddColumn(isBullEngulf,ilab[0])
         return self.window
@@ -3480,28 +3537,28 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bearish engulfing (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isBearEngulf = 0
+        isBearEngulf=0
 
         # First candle bullish
-        if c1 > o1:
+        if c1>o1:
             # Second candle bearish
             if c2 < o2:
                 # Engulfing condition
                 if o2 >= c1 and c2 <= o1:
-                    isBearEngulf = 1
+                    isBearEngulf=1
 
         self.AddColumn(isBearEngulf,ilab[0])
         return self.window
@@ -3516,27 +3573,27 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is tweezer tops (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isTweezerTop = 0
+        isTweezerTop=0
 
         # First candle bullish, second bearish
-        if c1 > o1 and c2 < o2:
+        if c1>o1 and c2 < o2:
             # Highs nearly equal (within tolerance)
-            # tol = tolerance factor (e.g., 0.001 = 0.1%), allows small differences
-            if abs(h1 - h2) <= tol * max(h1, h2):
-                isTweezerTop = 1
+            # tol=tolerance factor (e.g., 0.001=0.1%), allows small differences
+            if abs(h1-h2) <= tol*max(h1, h2):
+                isTweezerTop=1
 
         self.AddColumn(isTweezerTop,ilab[0])
         return self.window
@@ -3551,27 +3608,27 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is tweezer bottoms (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isTweezerBottom = 0
+        isTweezerBottom=0
 
         # First candle bearish, second bullish
-        if c1 < o1 and c2 > o2:
+        if c1 < o1 and c2>o2:
             # Lows nearly equal (within tolerance)
-            # tol = tolerance factor (e.g., 0.001 = 0.1%), allows small differences
-            if abs(l1 - l2) <= tol * min(l1, l2):
-                isTweezerBottom = 1
+            # tol=tolerance factor (e.g., 0.001=0.1%), allows small differences
+            if abs(l1-l2) <= tol*min(l1, l2):
+                isTweezerBottom=1
 
         self.AddColumn(isTweezerBottom,ilab[0])
         return self.window
@@ -3586,26 +3643,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is piercing line (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isPiercing = 0
+        isPiercing=0
 
         # First candle bearish, second bullish
-        if c1 < o1 and c2 > o2:
+        if c1 < o1 and c2>o2:
             # Second opens below first close and closes above midpoint of first body
-            if o2 < c1 and c2 > (o1 + c1) / 2:
-                isPiercing = 1
+            if o2 < c1 and c2>(o1+c1)/2:
+                isPiercing=1
 
         self.AddColumn(isPiercing,ilab[0])
         return self.window
@@ -3620,26 +3677,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is dark cloud cover (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isDarkCloud = 0
+        isDarkCloud=0
 
         # First candle bullish, second bearish
-        if c1 > o1 and c2 < o2:
+        if c1>o1 and c2 < o2:
             # Second opens above first close and closes below midpoint of first body
-            if o2 > c1 and c2 < (o1 + c1) / 2:
-                isDarkCloud = 1
+            if o2>c1 and c2 < (o1+c1)/2:
+                isDarkCloud=1
 
         self.AddColumn(isDarkCloud,ilab[0])
         return self.window
@@ -3654,26 +3711,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bullish harami (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isBullHarami = 0
+        isBullHarami=0
 
         # First candle bearish, second bullish
-        if c1 < o1 and c2 > o2:
+        if c1 < o1 and c2>o2:
             # Second body completely inside first body
-            if o2 > c1 and c2 < o1:
-                isBullHarami = 1
+            if o2>c1 and c2 < o1:
+                isBullHarami=1
 
         self.AddColumn(isBullHarami,ilab[0])
         return self.window
@@ -3688,26 +3745,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bearish harami (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isBearHarami = 0
+        isBearHarami=0
 
         # First candle bullish, second bearish
-        if c1 > o1 and c2 < o2:
+        if c1>o1 and c2 < o2:
             # Second body completely inside first body
-            if o2 < c1 and c2 > o1:
-                isBearHarami = 1
+            if o2 < c1 and c2>o1:
+                isBearHarami=1
 
         self.AddColumn(isBearHarami,ilab[0])
         return self.window
@@ -3722,26 +3779,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bullish harami cross (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isBullHaramiCross = 0
+        isBullHaramiCross=0
 
         # First candle bearish, second is Doji
-        if c1 < o1 and abs(c2 - o2) <= tol:
+        if c1 < o1 and abs(c2-o2) <= tol:
             # Second candle inside first candle's body
-            if o2 > c1 and c2 < o1:
-                isBullHaramiCross = 1
+            if o2>c1 and c2 < o1:
+                isBullHaramiCross=1
 
         self.AddColumn(isBullHaramiCross,ilab[0])
         return self.window
@@ -3756,26 +3813,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bearish harami cross (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isBearHaramiCross = 0
+        isBearHaramiCross=0
 
         # First candle bullish, second is Doji
-        if c1 > o1 and abs(c2 - o2) <= tol:
+        if c1>o1 and abs(c2-o2) <= tol:
             # Second candle inside first candle's body
-            if o2 < c1 and c2 > o1:
-                isBearHaramiCross = 1
+            if o2 < c1 and c2>o1:
+                isBearHaramiCross=1
 
         self.AddColumn(isBearHaramiCross,ilab[0])
         return self.window
@@ -3790,26 +3847,26 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is matching low (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1 = prev_row[OpenIDX]
-        h1 = prev_row[HighIDX]
-        l1 = prev_row[LowIDX]
-        c1 = prev_row[CloseIDX]
+        o1=prev_row[OpenIDX]
+        h1=prev_row[HighIDX]
+        l1=prev_row[LowIDX]
+        c1=prev_row[CloseIDX]
 
-        o2 = last_row[OpenIDX]
-        h2 = last_row[HighIDX]
-        l2 = last_row[LowIDX]
-        c2 = last_row[CloseIDX]
+        o2=last_row[OpenIDX]
+        h2=last_row[HighIDX]
+        l2=last_row[LowIDX]
+        c2=last_row[CloseIDX]
 
-        isMatchingLow = 0
+        isMatchingLow=0
 
         # Both candles bearish
         if c1 < o1 and c2 < o2:
             # Lows nearly equal (within tolerance)
-            if abs(l1 - l2) <= tol * min(l1, l2):
-                isMatchingLow = 1
+            if abs(l1-l2) <= tol*min(l1, l2):
+                isMatchingLow=1
 
         self.AddColumn(isMatchingLow,ilab[0])
         return self.window
@@ -3824,23 +3881,23 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is Mat Hold (1=yes)
             return self.window
 
-        first = self.GetRow(-3)
-        middle = self.GetRow(-2)
-        last = self.LastRow()
+        first=self.GetRow(-3)
+        middle=self.GetRow(-2)
+        last=self.LastRow()
 
-        o1, h1, l1, c1 = first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
-        o2, h2, l2, c2 = middle[OpenIDX], middle[HighIDX], middle[LowIDX], middle[CloseIDX]
-        o3, h3, l3, c3 = last[OpenIDX], last[HighIDX], last[LowIDX], last[CloseIDX]
+        o1, h1, l1, c1=first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
+        o2, h2, l2, c2=middle[OpenIDX], middle[HighIDX], middle[LowIDX], middle[CloseIDX]
+        o3, h3, l3, c3=last[OpenIDX], last[HighIDX], last[LowIDX], last[CloseIDX]
 
-        isMatHold = 0
+        isMatHold=0
 
         # First candle bullish
-        if c1 > o1:
+        if c1>o1:
             # Middle candle body contained within first candle
             if o2 >= o1 and c2 <= c1:
                 # Last candle bullish and closes above first candle
-                if c3 > o3 and c3 > c1:
-                    isMatHold = 1
+                if c3>o3 and c3>c1:
+                    isMatHold=1
 
         self.AddColumn(isMatHold,ilab[0])
         return self.window
@@ -3855,15 +3912,15 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bearish Mat Hold (1=yes)
             return self.window
 
-        first = self.GetRow(-3)
-        middle = self.GetRow(-2)
-        last = self.LastRow()
+        first=self.GetRow(-3)
+        middle=self.GetRow(-2)
+        last=self.LastRow()
 
-        o1, h1, l1, c1 = first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
-        o2, h2, l2, c2 = middle[OpenIDX], middle[HighIDX], middle[LowIDX], middle[CloseIDX]
-        o3, h3, l3, c3 = last[OpenIDX], last[HighIDX], last[LowIDX], last[CloseIDX]
+        o1, h1, l1, c1=first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
+        o2, h2, l2, c2=middle[OpenIDX], middle[HighIDX], middle[LowIDX], middle[CloseIDX]
+        o3, h3, l3, c3=last[OpenIDX], last[HighIDX], last[LowIDX], last[CloseIDX]
 
-        isBearMatHold = 0
+        isBearMatHold=0
 
         # First candle bearish
         if c1 < o1:
@@ -3871,7 +3928,7 @@ class TechnicalAnalysis:
             if o2 <= o1 and c2 >= c1:
                 # Last candle bearish and closes below first candle
                 if c3 < o3 and c3 < c1:
-                    isBearMatHold = 1
+                    isBearMatHold=1
 
         self.AddColumn(isBearMatHold,ilab[0])
         return self.window
@@ -3889,32 +3946,32 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract the 5 candles
-        first   = self.GetRow(-5)
-        second  = self.GetRow(-4)
-        third   = self.GetRow(-3)
-        fourth  = self.GetRow(-2)
-        fifth   = self.LastRow()
+        first  =self.GetRow(-5)
+        second =self.GetRow(-4)
+        third  =self.GetRow(-3)
+        fourth =self.GetRow(-2)
+        fifth  =self.LastRow()
 
-        candles = [first, second, third, fourth, fifth]
+        candles=[first, second, third, fourth, fifth]
 
-        o1, h1, l1, c1 = first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
-        o5, h5, l5, c5 = fifth[OpenIDX], fifth[HighIDX], fifth[LowIDX], fifth[CloseIDX]
+        o1, h1, l1, c1=first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
+        o5, h5, l5, c5=fifth[OpenIDX], fifth[HighIDX], fifth[LowIDX], fifth[CloseIDX]
 
-        isMatHold = 0
+        isMatHold=0
 
         # First candle bullish
-        if c1 > o1:
+        if c1>o1:
             # Middle three candles body contained within first candle's body
-            contained = True
+            contained=True
             for mid in candles[1:4]:
-                o, c = mid[OpenIDX], mid[CloseIDX]
-                if o < o1 - tol * o1 or c > c1 + tol * c1:
-                    contained = False
+                o, c=mid[OpenIDX], mid[CloseIDX]
+                if o < o1-tol*o1 or c>c1+tol*c1:
+                    contained=False
                     break
 
             # Fifth candle bullish and closes above first candle's close
-            if contained and c5 > o5 and c5 > c1:
-                isMatHold = 1
+            if contained and c5>o5 and c5>c1:
+                isMatHold=1
 
         self.AddColumn(isMatHold,ilab[0])
         return self.window
@@ -3932,32 +3989,32 @@ class TechnicalAnalysis:
             return self.window
 
         # Extract the 5 candles
-        first   = self.GetRow(-5)
-        second  = self.GetRow(-4)
-        third   = self.GetRow(-3)
-        fourth  = self.GetRow(-2)
-        fifth   = self.LastRow()
+        first  =self.GetRow(-5)
+        second =self.GetRow(-4)
+        third  =self.GetRow(-3)
+        fourth =self.GetRow(-2)
+        fifth  =self.LastRow()
 
-        candles = [first, second, third, fourth, fifth]
+        candles=[first, second, third, fourth, fifth]
 
-        o1, h1, l1, c1 = first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
-        o5, h5, l5, c5 = fifth[OpenIDX], fifth[HighIDX], fifth[LowIDX], fifth[CloseIDX]
+        o1, h1, l1, c1=first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
+        o5, h5, l5, c5=fifth[OpenIDX], fifth[HighIDX], fifth[LowIDX], fifth[CloseIDX]
 
-        isMatHoldBearish = 0
+        isMatHoldBearish=0
 
         # First candle bearish
         if c1 < o1:
             # Middle three candles body contained within first candle's body
-            contained = True
+            contained=True
             for mid in candles[1:4]:
-                o, c = mid[OpenIDX], mid[CloseIDX]
-                if o > o1 + tol * o1 or c < c1 - tol * c1:
-                    contained = False
+                o, c=mid[OpenIDX], mid[CloseIDX]
+                if o>o1+tol*o1 or c < c1-tol*c1:
+                    contained=False
                     break
 
             # Fifth candle bearish and closes below first candle's close
             if contained and c5 < o5 and c5 < c1:
-                isMatHoldBearish = 1
+                isMatHoldBearish=1
 
         self.AddColumn(isMatHoldBearish,ilab[0])
         return self.window
@@ -3972,18 +4029,18 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is Kicking by Length (1=yes)
             return self.window
 
-        first = self.GetRow(-2)
-        second = self.LastRow()
+        first=self.GetRow(-2)
+        second=self.LastRow()
 
-        o1, h1, l1, c1 = first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
-        o2, h2, l2, c2 = second[OpenIDX], second[HighIDX], second[LowIDX], second[CloseIDX]
+        o1, h1, l1, c1=first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
+        o2, h2, l2, c2=second[OpenIDX], second[HighIDX], second[LowIDX], second[CloseIDX]
 
-        isKicking = 0
+        isKicking=0
 
         # Bullish Kicking: first bearish Marubozu, second bullish Marubozu with gap up
-        if abs(c1 - o1) > tol * o1 and abs(c2 - o2) > tol * o2:
-            if c1 < o1 and c2 > o2 and o2 > c1:
-                isKicking = 1
+        if abs(c1-o1)>tol*o1 and abs(c2-o2)>tol*o2:
+            if c1 < o1 and c2>o2 and o2>c1:
+                isKicking=1
 
         self.AddColumn(isKicking,ilab[0])
         return self.window
@@ -3998,18 +4055,18 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is Kicking by Length (1=yes)
             return self.window
 
-        first = self.GetRow(-2)
-        second = self.LastRow()
+        first=self.GetRow(-2)
+        second=self.LastRow()
 
-        o1, h1, l1, c1 = first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
-        o2, h2, l2, c2 = second[OpenIDX], second[HighIDX], second[LowIDX], second[CloseIDX]
+        o1, h1, l1, c1=first[OpenIDX], first[HighIDX], first[LowIDX], first[CloseIDX]
+        o2, h2, l2, c2=second[OpenIDX], second[HighIDX], second[LowIDX], second[CloseIDX]
 
-        isKicking = 0
+        isKicking=0
 
         # Bearish Kicking: first bullish Marubozu, second bearish Marubozu with gap down
-        if abs(c1 - o1) > tol * o1 and abs(c2 - o2) > tol * o2:
-            if c1 > o1 and c2 < o2 and o2 < c1:
-                isKicking = 1
+        if abs(c1-o1)>tol*o1 and abs(c2-o2)>tol*o2:
+            if c1>o1 and c2 < o2 and o2 < c1:
+                isKicking=1
 
         self.AddColumn(isKicking,ilab[0])
         return self.window
@@ -4024,21 +4081,21 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bullish separating lines (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1, h1, l1, c1 = prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
-        o2, h2, l2, c2 = last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
+        o1, h1, l1, c1=prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
+        o2, h2, l2, c2=last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
 
-        isBullSep = 0
+        isBullSep=0
 
         # First candle bearish
         if c1 < o1:
             # Second candle bullish
-            if c2 > o2:
+            if c2>o2:
                 # Opens at (or very near) same level as first candle's open
-                if abs(o2 - o1) <= tol:
-                    isBullSep = 1
+                if abs(o2-o1) <= tol:
+                    isBullSep=1
 
         self.AddColumn(isBullSep,ilab[0])
         return self.window
@@ -4053,21 +4110,21 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bearish separating lines (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1, h1, l1, c1 = prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
-        o2, h2, l2, c2 = last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
+        o1, h1, l1, c1=prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
+        o2, h2, l2, c2=last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
 
-        isBearSep = 0
+        isBearSep=0
 
         # First candle bullish
-        if c1 > o1:
+        if c1>o1:
             # Second candle bearish
             if c2 < o2:
                 # Opens at (or very near) same level as first candle's open
-                if abs(o2 - o1) <= tol:
-                    isBearSep = 1
+                if abs(o2-o1) <= tol:
+                    isBearSep=1
 
         self.AddColumn(isBearSep,ilab[0])
         return self.window
@@ -4082,21 +4139,21 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bullish kicker (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1, h1, l1, c1 = prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
-        o2, h2, l2, c2 = last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
+        o1, h1, l1, c1=prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
+        o2, h2, l2, c2=last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
 
-        isBullKicker = 0
+        isBullKicker=0
 
         # First candle bearish
         if c1 < o1:
             # Second candle bullish
-            if c2 > o2:
+            if c2>o2:
                 # Open of second candle gaps above high of first candle
-                if o2 > h1:
-                    isBullKicker = 1
+                if o2>h1:
+                    isBullKicker=1
 
         self.AddColumn(isBullKicker,ilab[0])
         return self.window
@@ -4111,21 +4168,21 @@ class TechnicalAnalysis:
             self.AddColumn(None,ilab[0])    # is bearish kicker (1=yes)
             return self.window
 
-        prev_row = self.GetRow(-2)
-        last_row = self.LastRow()
+        prev_row=self.GetRow(-2)
+        last_row=self.LastRow()
 
-        o1, h1, l1, c1 = prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
-        o2, h2, l2, c2 = last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
+        o1, h1, l1, c1=prev_row[OpenIDX], prev_row[HighIDX], prev_row[LowIDX], prev_row[CloseIDX]
+        o2, h2, l2, c2=last_row[OpenIDX], last_row[HighIDX], last_row[LowIDX], last_row[CloseIDX]
 
-        isBearKicker = 0
+        isBearKicker=0
 
         # First candle bullish
-        if c1 > o1:
+        if c1>o1:
             # Second candle bearish
             if c2 < o2:
                 # Open of second candle gaps below low of first candle
                 if o2 < l1:
-                    isBearKicker = 1
+                    isBearKicker=1
 
         self.AddColumn(isBearKicker,ilab[0])
         return self.window
@@ -4146,7 +4203,7 @@ class TechnicalAnalysis:
     # Three Stars in the South
     # Three Advancing White Soldiers (variation of White Soldiers)
 
-    ## Extended / Rare Multi-Candle Patterns
+    ## Extended/Rare Multi-Candle Patterns
 
     # Abandoned Baby (Bullish & Bearish)
     # Rising Three Methods

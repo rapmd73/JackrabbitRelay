@@ -44,6 +44,7 @@ Please besure to provide as much information as posible to be able to reproduce 
 - What you expected would happen
 - What actually happens
 - Notes (possibly including why you think this might be happening, or stuff you tried that didn't work)
+- If you used AI to help write/test/translate this report, you MUST disclose how. This project is NOT anti-AI, but the contribution must be genuinely **useful** and productive to the project.
 
 ## License
 

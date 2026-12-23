@@ -76,7 +76,8 @@ print(f"Highest timeframe for {asset} is {relay.Timeframes[tf]}")
 # find trading duration
 dsS=datetime.datetime.fromtimestamp(ohlcv[0][0]/1000).strftime('%Y-%m-%d %H:%M:%S')
 ds=datetime.datetime.strptime(dsS,'%Y-%m-%d %H:%M:%S')
-deS=datetime.datetime.fromtimestamp(ohlcv[tf][0]/1000).strftime('%Y-%m-%d %H:%M:%S')
+# Use the last candle for the end date to avoid mixing timeframe index and ohlcv index
+deS=datetime.datetime.fromtimestamp(ohlcv[-1][0]/1000).strftime('%Y-%m-%d %H:%M:%S')
 de=datetime.datetime.strptime(deS,'%Y-%m-%d %H:%M:%S')
 
 delta=relativedelta(de,ds)
@@ -162,19 +163,35 @@ print()
 
 # Figure our highest timeframe movement
 
+# Build per-year spread lists from the highest timeframe candles
+spreads_by_year = {}
+for slice in ohlcv:
+    year = datetime.datetime.fromtimestamp(slice[0]/1000).year
+    ms = slice[2] - slice[3]
+    spreads_by_year.setdefault(year, []).append(ms)
+
+# Print per-year max and average spreads
+years = sorted(spreads_by_year.keys())
+print(f"Per-year max and average spreads for {relay.Timeframes[tf]} (highest timeframe):")
+for yr in years:
+    sps = spreads_by_year[yr]
+    max_sp = max(sps)
+    avg_sp = sum(sps)/len(sps)
+    print(f"{yr}: max {round(max_sp,percision):.{percision}f}, avg {round(avg_sp,percision):.{percision}f} ({(avg_sp/mh)*100:.2f}% of market high)")
+
+# Overall maximum and average for the highest timeframe (keeps original behavior)
 mmm=maxMonth[2]-maxMonth[3]     # Maximum monthly movement
 amm=sum(spList)/len(spList)     # Average monthly movement
 
-print(f"Maximum {relay.Timeframes[tf]} movement: {round(mmm,percision):.{percision}f} ({(mmm/mh)*100:.2f}%)")
+print(f"\nMaximum {relay.Timeframes[tf]} movement: {round(mmm,percision):.{percision}f} ({(mmm/mh)*100:.2f}%)")
 print(f"Average {relay.Timeframes[tf]} movement: {round(amm,percision):.{percision}f} ({(amm/mh)*100:.2f}%)")
 
 print()
 
-# Figure out how many of the highest timeframe was above the average.
-
-maa=0                           # Months where spread was above average
-for slice in spList:
-    if slice>amm:
+# Figure out how many of the highest timeframe candles were above the average spread.
+maa=0                           # periods where spread was above average
+for sp in spList:
+    if sp>amm:
         maa+=1
 
 lsp=len(spList)
@@ -185,24 +202,28 @@ print(f"{relay.Timeframes[tf]}s above average:  {maa} ({(maa/lsp)*100:.2f}%)")
 # Find average spread of candles
 #
 
+print()
 tfl=len(relay.Timeframes)
 avg=[]
-for tf in range(0,tfl):
-    mh=float('-inf')
-    ml=float('inf')
-    spList=[]
-    ohlcv=relay.GetOHLCV(symbol=asset,timeframe=relay.Timeframes[tf],limit=5000)
+for tf_idx in range(0,tfl):
+    spList_tf=[]
+    ohlcv_tf=relay.GetOHLCV(symbol=asset,timeframe=relay.Timeframes[tf_idx],limit=5000)
 
-    for slice in ohlcv:
-        cs=0
-        for i in range(1,5):
-            mh=max(slice[i],mh)
-            ml=min(slice[i],ml)
-            spList.append(mh-ml)
+    for slice in ohlcv_tf:
+        # per-candle spread = high - low
+        ms = slice[2] - slice[3]
+        spList_tf.append(ms)
 
-    avgsp=sum(spList)/len(spList)
+    # avoid division by zero
+    if len(spList_tf) == 0:
+        avgsp = 0.0
+    else:
+        avgsp = sum(spList_tf)/len(spList_tf)
     avg.append(avgsp)
-#    print(f"{relay.Timeframes[tf]:3} {avgsp:.4f}")
+    print(f"{relay.Timeframes[tf_idx]:3} {avgsp:.8f}")
 
-avgsp=sum(avg)/len(avg)
+if len(avg) == 0:
+    avgsp = 0.0
+else:
+    avgsp = sum(avg)/len(avg)
 print(f"\nAverage pip spread/all TF: {avgsp:.4f}")

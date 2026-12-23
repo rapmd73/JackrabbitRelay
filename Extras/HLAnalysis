@@ -24,7 +24,7 @@ import FileFunctions as FF
 
 interceptor=JRRsupport.SignalInterceptor()
 
-DiscordWH="https://discord.com/api/webhooks/1346151456079613963/PbzZpQ4n19xULWMoLFnJqT9TJjBlfuWeYId6v_Az7aKEMkYDfmBbijP99UNUS1qa7tjo"
+DiscordWH="<webhook>
 
 def WriteLog(text,title):
     time=(datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f'))
