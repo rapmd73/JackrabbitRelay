@@ -679,11 +679,13 @@ class JackrabbitRelay:
         else:
             ratelimit=1000
 
+        # Thank you: Aleeas33
         # Only pause if we can NOT get the lock.
         #
         # 'failure' means the lock manager could not be reached at all, after
         # the locker's own retries. Waiting longer can not help, and the order
         # would hang here silently and never be placed. Say so and stop.
+
         while True:
             lockState=self.Limiter.Lock()
             if lockState=='locked':
@@ -694,8 +696,8 @@ class JackrabbitRelay:
 
         # Let lock expire on its own. Forces ratelimit in a way that
         # keeps code flow direct and effecient. Only delay if ratelimit
-        # is in place.
-        # self.Limiter.Unlock()
+        # is in place. DELIBERATELY LEFT COMMENTED OUT.
+        # --> self.Limiter.Unlock()
 
     # Function to run at exit.
 
