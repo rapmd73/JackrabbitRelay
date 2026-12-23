@@ -146,15 +146,17 @@ class oanda:
             envTrade="practice"
         else:
             envTrade="live"
+
         # Without a timeout, a stalled connection leaves the process waiting
         # forever with nothing written to the log. "Timeout" in the account
-        # config is the number of seconds to wait for OANDA to answer.
+        # config is the number of seconds to wait for OANDA to answer. 
+        # Thank you Aleeas33
 
+        readTimeout=30 # oanda documentation recommended
         if 'Timeout' in self.Active:
             readTimeout=float(self.Active['Timeout'])
-        else:
-            readTimeout=15
-        reqParams={ "timeout":(5,readTimeout) }
+        # Factor in latency/jitter from DNS
+        reqParams={ "timeout":(7,readTimeout) }
 
         try:
             self.Broker=oandapyV20.API(access_token=self.AccessToken,environment=envTrade,request_params=reqParams)
