@@ -16,7 +16,7 @@ import time
 from datetime import datetime
 
 import oandapyV20
-import oandapyV20.exceptions
+import oandapyV20.exceptions as V20Exceptions
 import oandapyV20.definitions as V20Definitions
 import oandapyV20.endpoints
 import oandapyV20.contrib
@@ -116,9 +116,10 @@ class oanda:
 
                 # A 4xx answer is the broker refusing the request. Asking
                 # again gets the same answer. 429 is the rate limit.
+                # Thank you Aleeas33
 
                 refused=False
-                if isinstance(e,oandapyV20.exceptions.V20Error):
+                if isinstance(e,V20Exceptions.V20Error):
                     try:
                         code=int(e.code)
                     except:
